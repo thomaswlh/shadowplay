@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId } from '../types'
+import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId, TheatreBackground } from '../types'
 import { SCENES } from '../types'
 import { fitScale } from '../lib/stageMath'
 
@@ -9,6 +9,8 @@ interface ControlPanelProps {
   selectedId: string | null
   scene: SceneId
   lighting: LightingSettings
+  backgrounds: TheatreBackground[]
+  backgroundUrls: Record<string, string>
   onSelect: (id: string) => void
   onAdd: () => void
   onRename: (id: string, name: string) => void
@@ -25,6 +27,9 @@ interface ControlPanelProps {
   onRestoreBackup: (file: File) => void
   onRestoreExamples: () => void
   onScene: (scene: SceneId) => void
+  onAddBackground: () => void
+  onRenameBackground: (id: SceneId, name: string) => void
+  onDeleteBackground: () => void
   onLighting: (lighting: Partial<LightingSettings>) => void
   onResetPositions: () => void
   onAction: (action: PuppetAction) => void
@@ -32,16 +37,19 @@ interface ControlPanelProps {
 
 export function ControlPanel(props: ControlPanelProps) {
   const {
-    puppets, assets, selectedId, scene, lighting, onSelect, onAdd, onRename,
+    puppets, assets, selectedId, scene, lighting, backgrounds, backgroundUrls, onSelect, onAdd, onRename,
     onVisibility, onScale, onRotate, onFlip, onLayer, onDuplicate, onDelete,
     onDownloadOriginal, onDownloadProcessed, onExportProject, onRestoreBackup,
-    onRestoreExamples, onScene, onLighting, onResetPositions, onAction,
+    onRestoreExamples, onScene, onAddBackground, onRenameBackground, onDeleteBackground, onLighting, onResetPositions, onAction,
   } = props
   const backupInput = useRef<HTMLInputElement>(null)
   const selected = puppets.find((puppet) => puppet.id === selectedId) ?? null
   const [nameDraft, setNameDraft] = useState(selected?.name ?? '')
+  const selectedBackground = backgrounds.find((background) => background.id === scene)
+  const [backgroundName, setBackgroundName] = useState(selectedBackground?.name ?? '')
 
   useEffect(() => setNameDraft(selected?.name ?? ''), [selected?.id, selected?.name])
+  useEffect(() => setBackgroundName(selectedBackground?.name ?? ''), [selectedBackground?.id, selectedBackground?.name])
 
   const commitName = () => {
     const name = nameDraft.trim()
@@ -125,6 +133,28 @@ export function ControlPanel(props: ControlPanelProps) {
             </button>
           ))}
         </div>
+
+        {backgrounds.length > 0 && (
+          <div className="custom-backgrounds" role="group" aria-label="自訂背景">
+            {backgrounds.map((background) => (
+              <button key={background.id} className={`scene-option scene-option--custom${scene === background.id ? ' is-selected' : ''}`} type="button" aria-pressed={scene === background.id} onClick={() => onScene(background.id)}>
+                {backgroundUrls[background.id] ? <img src={backgroundUrls[background.id]} alt="" /> : <span className="thumbnail-placeholder">景</span>}
+                <span><strong>{background.name}</strong><small>本機自訂背景</small></span>
+              </button>
+            ))}
+          </div>
+        )}
+        <button className="button button--secondary button--small add-background-button" type="button" onClick={onAddBackground}>加入自訂背景</button>
+        {selectedBackground && (
+          <div className="background-management">
+            <label className="name-field"><span>背景名字</span><input value={backgroundName} maxLength={40} onChange={(event) => setBackgroundName(event.target.value)} onBlur={() => {
+              const name = backgroundName.trim()
+              if (name && name !== selectedBackground.name) onRenameBackground(selectedBackground.id, name)
+              else setBackgroundName(selectedBackground.name)
+            }} /></label>
+            <button className="text-button text-button--danger" type="button" onClick={onDeleteBackground}>移除這個背景</button>
+          </div>
+        )}
 
         <div className="segmented-control lighting-mode" aria-label="角色色彩">
           <button type="button" className={!lighting.silhouette ? 'is-active' : ''} aria-pressed={!lighting.silhouette} onClick={() => onLighting({ silhouette: false })}>彩色皮影</button>

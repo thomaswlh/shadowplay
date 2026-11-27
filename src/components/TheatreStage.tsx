@@ -15,6 +15,11 @@ export interface ActionFrame {
   progress: number
 }
 
+export interface SpeechBubble {
+  puppetId: string
+  text: string
+}
+
 interface TheatreStageProps {
   puppets: Puppet[]
   assets: Record<string, PuppetAsset>
@@ -24,6 +29,8 @@ interface TheatreStageProps {
   lighting: LightingSettings
   actionRequest: ActionRequest | null
   actionFrame?: ActionFrame | null
+  speechBubble?: SpeechBubble | null
+  backgroundImages?: Record<string, HTMLImageElement>
   interactive?: boolean
   onActionComplete: (nonce: number) => void
   onSelect: (id: string) => void
@@ -51,6 +58,8 @@ export function TheatreStage({
   lighting,
   actionRequest,
   actionFrame,
+  speechBubble = null,
+  backgroundImages = {},
   interactive = true,
   onActionComplete,
   onSelect,
@@ -79,8 +88,8 @@ export function TheatreStage({
       canvas.height = STAGE_HEIGHT * ratio
     }
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
-    renderTheatre(context, scene, lighting, puppets, assets, selectedId, frame)
-  }, [renderedActionFrame, assets, lighting, puppets, scene, selectedId])
+    renderTheatre(context, scene, lighting, puppets, assets, selectedId, frame, speechBubble, backgroundImages[scene])
+  }, [renderedActionFrame, assets, backgroundImages, lighting, puppets, scene, selectedId, speechBubble])
 
   useEffect(() => {
     draw()

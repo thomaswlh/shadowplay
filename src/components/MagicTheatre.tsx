@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Puppet, PuppetAsset, TheatreProject } from '../types'
-import { buildStoryPrompt, createExamplePerformance, createStoryDraft, describeCue, MAX_PERFORMANCE_BYTES, parsePerformance, performanceDuration, type Performance } from '../lib/performance'
+import { buildStoryPrompt, continueStory, createExamplePerformance, createStoryDraft, describeCue, MAX_PERFORMANCE_BYTES, parsePerformance, performanceDuration, speechDuration, type Performance } from '../lib/performance'
+import { applyPerformanceCue, createPerformanceProject } from '../lib/performancePlayback'
 import { downloadBlob } from '../lib/imageProcessing'
 import { Modal } from './Modal'
 import { TheatreStage } from './TheatreStage'
@@ -10,21 +11,26 @@ interface MagicTheatreProps {
   project: TheatreProject
   assets: Record<string, PuppetAsset>
   assetError: string
+  backgroundImages: Record<string, HTMLImageElement>
   onBack: () => void
   onAdd: () => void
 }
 
 const suggestions = ['去月亮找巨大的冰淇淋', '和森林朋友一起尋找寶藏', '幫一條小魚找回珍珠', '給我一個溫柔的驚喜']
+const noop = () => {}
 
 function formatDuration(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+  const rounded = Math.floor(seconds)
+  return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, '0')}`
 }
 
-export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: MagicTheatreProps) {
+export function MagicTheatre({ project, assets, assetError, backgroundImages, onBack, onAdd }: MagicTheatreProps) {
+  const backgrounds = project.backgrounds ?? []
   const [selectedIds, setSelectedIds] = useState<string[]>(() => project.puppets.slice(0, 3).map((puppet) => puppet.id))
   const [idea, setIdea] = useState('')
   const [variation, setVariation] = useState(0)
-  const [performance, setPerformance] = useState<Performance | null>(() => project.puppets.length > 0 ? createExamplePerformance(project.puppets) : null)
+  const [continuing, setContinuing] = useState(false)
+  const [performance, setPerformance] = useState<Performance | null>(() => project.puppets.length > 0 ? createExamplePerformance(project.puppets, backgrounds) : null)
   const [playing, setPlaying] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
   const [importText, setImportText] = useState('')
@@ -33,16 +39,36 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
   const storyInput = useRef<HTMLInputElement>(null)
   const closeAi = useCallback(() => setAiOpen(false), [])
   const selectedPuppets = useMemo(() => selectedIds.map((id) => project.puppets.find((puppet) => puppet.id === id)).filter((puppet): puppet is Puppet => Boolean(puppet)), [project.puppets, selectedIds])
-  const promptBase = performance ?? (selectedPuppets.length > 0 ? createStoryDraft(selectedPuppets, idea) : null)
+  const promptBase = useMemo(() => {
+    try {
+      return selectedPuppets.length > 0 ? createStoryDraft(selectedPuppets, idea, variation, backgrounds) : null
+    } catch {
+      return null
+    }
+  }, [backgrounds, idea, selectedPuppets, variation])
+  const promptText = useMemo(() => {
+    if (!promptBase) return ''
+    const title = performance?.title.trim() || promptBase.title
+    const excludedNames = project.puppets.filter((puppet) => !selectedIds.includes(puppet.id)).map((puppet) => puppet.name)
+    const promptTitle = excludedNames.some((name) => title.includes(name)) ? promptBase.title : title
+    return buildStoryPrompt({ ...promptBase, title: promptTitle }, idea, backgrounds, continuing)
+  }, [backgrounds, continuing, idea, performance?.title, project.puppets, promptBase, selectedIds])
+  const previewProject = useMemo(() => {
+    if (!performance) return project
+    let next = createPerformanceProject(performance, project)
+    for (const cue of performance.cues) next = applyPerformanceCue(next, cue, 1, assets, true)
+    return next
+  }, [assets, performance, project])
 
   const togglePuppet = (id: string) => {
-    setSelectedIds((current) => current.includes(id) ? current.filter((entry) => entry !== id) : current.length < 6 ? [...current, id] : current)
+    setSelectedIds((current) => current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id])
   }
 
   const generateDraft = () => {
     try {
-      const next = createStoryDraft(selectedPuppets, idea, variation)
+      const next = createStoryDraft(selectedPuppets, idea, variation, backgrounds)
       setPerformance(next)
+      setContinuing(false)
       setNotice('已編好本機故事草稿，你可以直接修改台詞。')
       setImportError('')
     } catch (reason) {
@@ -54,8 +80,10 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
     const next = variation + 1
     setVariation(next)
     try {
-      setPerformance(createStoryDraft(selectedPuppets, idea, next))
+      setPerformance(createStoryDraft(selectedPuppets, idea, next, backgrounds))
+      setContinuing(false)
       setNotice('已換一個故事走向，原舞台作品沒有改變。')
+      setImportError('')
     } catch (reason) {
       setNotice(reason instanceof Error ? reason.message : '故事草稿產生失敗。')
     }
@@ -63,23 +91,21 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
 
   const updateSpeech = (index: number, value: string) => {
     if (!performance) return
-    const cues = performance.cues.map((cue, cueIndex) => {
-      if (cueIndex !== index || (cue.kind !== 'say' && cue.kind !== 'narrate')) return cue
-      const duration = Math.min(cue.kind === 'say' ? 14 : 16, Math.max(2.5, Math.round(value.length * 0.32 * 10) / 10))
-      return { ...cue, text: value, duration }
-    })
+    const cues = performance.cues.map((cue, cueIndex) => cueIndex !== index || (cue.kind !== 'say' && cue.kind !== 'narrate') ? cue : { ...cue, text: value, duration: speechDuration(value) })
     setPerformance({ ...performance, cues })
   }
 
   const validate = (): Performance | null => {
     if (!performance) return null
     try {
-      const checked = parsePerformance(JSON.stringify(performance), project.puppets)
+      const checked = parsePerformance(JSON.stringify(performance), project.puppets, backgrounds)
       setPerformance(checked)
       setNotice('故事檢查通過，可以開始演出。')
+      setImportError('')
       return checked
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : '故事檢查失敗。'
+      setImportError(message)
       setNotice(message)
       return null
     }
@@ -92,9 +118,10 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
 
   const acceptStory = (source: string) => {
     try {
-      const parsed = parsePerformance(source, project.puppets)
+      const parsed = parsePerformance(source, project.puppets, backgrounds)
       setPerformance(parsed)
       setSelectedIds(parsed.cast.map((entry) => entry.id))
+      setContinuing(false)
       setImportError('')
       setNotice('故事已匯入，請由志工先讀過台詞與動作。')
       setAiOpen(false)
@@ -108,7 +135,7 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
 
   const readStoryFile = async (file: File): Promise<string | null> => {
     if (file.size > MAX_PERFORMANCE_BYTES) {
-      setImportError('故事檔案超過 512 KB，請縮短內容。')
+      setImportError('故事檔案超過 512 KB，請分成較短的故事。')
       return null
     }
     try {
@@ -125,7 +152,7 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
   const copyPrompt = async () => {
     if (!promptBase) return
     try {
-      await navigator.clipboard.writeText(buildStoryPrompt(promptBase, idea))
+      await navigator.clipboard.writeText(promptText)
       setNotice('AI 導演指引已複製。只貼文字，不要上傳孩子的照片。')
     } catch {
       setNotice('無法自動複製，請在視窗中手動選取指引。')
@@ -140,8 +167,22 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
     setNotice('故事 JSON 已下載，可離線重播或再次匯入。')
   }
 
+  const addContinuation = () => {
+    if (!performance) return
+    try {
+      const next = continueStory(performance, project.puppets, idea, backgrounds)
+      setPerformance(next)
+      setSelectedIds(next.cast.map((entry) => entry.id))
+      setContinuing(true)
+      setImportError('')
+      setNotice('已承接上次結尾，編輯新點子後可再請外部 AI 延續。')
+    } catch (reason) {
+      setNotice(reason instanceof Error ? reason.message : '故事延續失敗。')
+    }
+  }
+
   if (playing && performance) {
-    return <MagicPerformance performance={performance} project={project} assets={assets} assetError={assetError} onExit={() => setPlaying(false)} />
+    return <MagicPerformance performance={performance} project={project} assets={assets} assetError={assetError} backgroundImages={backgroundImages} onExit={() => setPlaying(false)} />
   }
 
   if (project.puppets.length === 0) {
@@ -167,12 +208,13 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
       </header>
 
       {assetError && <div className="app-alert" role="alert">{assetError}</div>}
+      {importError && !aiOpen && <div className="app-alert" role="alert">{importError}</div>}
       {notice && <div className="magic-notice" role="status">{notice}</div>}
 
       <div className="magic-prep-layout">
         <aside className="magic-setup" aria-label="故事準備">
           <section className="panel-section">
-            <div className="section-heading"><h1>誰來演故事？</h1><span>最多 6 個</span></div>
+            <div className="section-heading"><h1>誰來演故事？</h1><span>已選 {selectedIds.length} 個</span></div>
             <div className="magic-cast-list" role="group" aria-label="選擇故事角色">
               {project.puppets.map((puppet) => (
                 <label key={puppet.id} className={`magic-cast-option${selectedIds.includes(puppet.id) ? ' is-selected' : ''}`}>
@@ -186,13 +228,14 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
 
           <section className="panel-section magic-idea-section">
             <label className="magic-idea-label" htmlFor="story-idea"><h2>今天想去哪裡？</h2><span>一句話就可以，也可以不說。</span></label>
-            <textarea id="story-idea" value={idea} maxLength={180} rows={4} placeholder="例如：我想我的恐龍去月球，找到一支巨大的冰淇淋。" onChange={(event) => setIdea(event.target.value)} />
+            <textarea id="story-idea" value={idea} rows={4} placeholder="例如：我想我的恐龍去月球，找到一支巨大的冰淇淋。" onChange={(event) => setIdea(event.target.value)} />
             <div className="story-suggestions" aria-label="故事點子建議">
               {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => setIdea(suggestion)}>{suggestion}</button>)}
             </div>
             <button className="button button--primary button--large" type="button" disabled={selectedPuppets.length === 0} onClick={generateDraft}>編一個故事草稿</button>
             <p className="editor-note">這是離線的本機故事草稿，不是即時 AI 生成。需要 AI 協助時，可用外部 AI 產生後匯入。</p>
             <button className="button button--secondary" type="button" disabled={selectedPuppets.length === 0} onClick={anotherIdea}>換一個故事走向</button>
+            <button className="button button--secondary" type="button" disabled={!performance} onClick={addContinuation}>延續這個故事</button>
             <button className="button button--quiet" type="button" onClick={() => setAiOpen(true)}>用外部 AI 幫我編</button>
           </section>
         </aside>
@@ -204,22 +247,23 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
               <span className="save-status">演出不會改動已保存舞台</span>
             </div>
             <TheatreStage
-              puppets={project.puppets}
+              puppets={previewProject.puppets}
               assets={assets}
               assetError={assetError}
               selectedId={null}
-              scene={project.scene}
-              lighting={project.lighting}
+              scene={previewProject.scene}
+              lighting={previewProject.lighting}
+              backgroundImages={backgroundImages}
               actionRequest={null}
               interactive={false}
-              onActionComplete={() => {}}
-              onSelect={() => {}}
-              onDragStart={() => {}}
-              onDragEnd={() => {}}
-              onMove={() => {}}
-              onNudge={() => {}}
-              onAction={() => {}}
-              onAdd={() => {}}
+              onActionComplete={noop}
+              onSelect={noop}
+              onDragStart={noop}
+              onDragEnd={noop}
+              onMove={noop}
+              onNudge={noop}
+              onAction={noop}
+              onAdd={noop}
             />
           </section>
 
@@ -230,14 +274,14 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
             </div>
             {performance ? (
               <>
-                <label className="story-title-field"><span>故事名稱</span><input value={performance.title} maxLength={60} onChange={(event) => setPerformance({ ...performance, title: event.target.value })} /></label>
+                <label className="story-title-field"><span>故事名稱</span><input value={performance.title} maxLength={120} onChange={(event) => setPerformance({ ...performance, title: event.target.value })} /></label>
                 <ol className="story-script">
                   {performance.cues.map((cue, index) => (
                     <li key={`${cue.kind}-${index}`} className={`story-cue story-cue--${cue.kind}`}>
                       <span className="story-cue-number">{index + 1}</span>
                       {cue.kind === 'say' || cue.kind === 'narrate' ? (
-                        <label><strong>{cue.kind === 'say' ? performance.cast.find((entry) => entry.id === cue.puppetId)?.name : '旁白'}</strong><textarea value={cue.text} maxLength={cue.kind === 'say' ? 180 : 220} rows={cue.text.length > 45 ? 3 : 2} onChange={(event) => updateSpeech(index, event.target.value)} /></label>
-                      ) : <p>{describeCue(cue, performance.cast)}</p>}
+                        <label><strong>{cue.kind === 'say' ? performance.cast.find((entry) => entry.id === cue.puppetId)?.name : '旁白'}</strong><textarea value={cue.text} rows={cue.text.length > 45 ? 3 : 2} onChange={(event) => updateSpeech(index, event.target.value)} /></label>
+                      ) : <p>{describeCue(cue, performance.cast, backgrounds)}</p>}
                       <small>{cue.duration} 秒</small>
                     </li>
                   ))}
@@ -254,7 +298,7 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
                 </div>
               </>
             ) : (
-              <div className="panel-empty"><strong>還沒有故事</strong><span>選好角色，按「編一個故事草稿」或載入示範故事。</span><button className="button button--secondary" type="button" disabled={selectedPuppets.length === 0} onClick={() => setPerformance(createExamplePerformance(selectedPuppets))}>載入示範故事</button></div>
+              <div className="panel-empty"><strong>還沒有故事</strong><span>選好角色，按「編一個故事草稿」或載入示範故事。</span><button className="button button--secondary" type="button" disabled={selectedPuppets.length === 0} onClick={() => setPerformance(createExamplePerformance(selectedPuppets, backgrounds))}>載入示範故事</button></div>
             )}
           </section>
         </div>
@@ -265,7 +309,7 @@ export function MagicTheatre({ project, assets, assetError, onBack, onAdd }: Mag
           <div className="ai-import-content">
             <section>
               <h3>給 AI 的導演指引</h3>
-              <textarea className="story-prompt" readOnly rows={12} value={promptBase ? buildStoryPrompt(promptBase, idea) : ''} aria-label="AI 導演指引" />
+              <textarea className="story-prompt" readOnly rows={12} value={promptText} aria-label="AI 導演指引" />
               <button className="button button--secondary" type="button" disabled={!promptBase} onClick={() => void copyPrompt()}>複製導演指引</button>
             </section>
             <section>

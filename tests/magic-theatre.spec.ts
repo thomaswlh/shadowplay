@@ -87,7 +87,8 @@ async function importStory(page: Page, source: string): Promise<void> {
   await page.getByRole('button', { name: '檢查並匯入' }).click()
 }
 
-test('prepares, edits, validates, and controls a story without changing the saved project', async ({ page }) => {
+test('prepares, edits, validates, and controls a story without changing the saved project', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
   await expect(page.getByRole('listitem')).toHaveCount(3)
   const originalProject = await readProject(page)
@@ -107,6 +108,17 @@ test('prepares, edits, validates, and controls a story without changing the save
   await page.getByRole('button', { name: '編一個故事草稿' }).click()
   await expect(page.getByRole('textbox', { name: '故事名稱' })).toHaveValue(/森林/)
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1)
+  await page.getByRole('textbox', { name: '故事名稱' }).fill('小赤龍與月兔、會跳舞的花的新故事')
+
+  await page.getByRole('button', { name: '用外部 AI 幫我編' }).click()
+  const selectedPrompt = await page.getByRole('textbox', { name: 'AI 導演指引' }).inputValue()
+  expect(selectedPrompt).toContain('小赤龍（示範）')
+  expect(selectedPrompt).not.toContain('月兔（示範）')
+  expect(selectedPrompt).not.toContain('會跳舞的花（示範）')
+  await page.getByRole('button', { name: '複製導演指引' }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(selectedPrompt)
+  await page.getByRole('button', { name: '關閉視窗' }).click()
+  await page.getByRole('textbox', { name: '故事名稱' }).fill('小赤龍（示範）的森林裡的秘密')
 
   const obstacle = page.locator('.story-cue--narrate textarea').nth(2)
   const firstObstacle = await obstacle.inputValue()
@@ -138,6 +150,8 @@ test('prepares, edits, validates, and controls a story without changing the save
 
   await importStory(page, '{not-json}')
   await expect(page.getByRole('alert')).toContainText('JSON 格式不完整')
+  await page.getByRole('button', { name: '關閉視窗' }).click()
+  await expect(page.locator('.app-alert')).toContainText('JSON 格式不完整')
   const puppetId = await firstPuppetId(page)
   await importStory(page, JSON.stringify({
     format: 'shadowplay-performance',
@@ -174,6 +188,135 @@ test('prepares, edits, validates, and controls a story without changing the save
   expect(await readProject(page)).toEqual(originalProject)
 })
 
+test('keeps manual undo isolated while Magic Theatre is open', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  const original = await readProject(page) as { puppets: [{ x: number }] }
+  await page.locator('canvas.theatre-canvas').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(async () => (await readProject(page)).puppets[0].x).toBe(original.puppets[0].x + 12)
+
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  await page.keyboard.press('Control+z')
+  expect((await readProject(page)).puppets[0].x).toBe(original.puppets[0].x + 12)
+  await page.getByRole('button', { name: '回到皮影戲' }).click()
+  await page.keyboard.press('Control+z')
+  await expect.poll(async () => (await readProject(page)).puppets[0].x).toBe(original.puppets[0].x)
+})
+
+test('waits for complete speech, preserves long narration, and renders toggleable bubbles', async ({ page }) => {
+  await page.addInitScript(() => {
+    type MockUtterance = {
+      text: string
+      voice: SpeechSynthesisVoice | null
+      lang: string
+      rate: number
+      pitch: number
+      volume: number
+      onstart: (() => void) | null
+      onend: (() => void) | null
+      onerror: (() => void) | null
+    }
+    let active: MockUtterance | null = null
+    const voice = { voiceURI: 'mock-zh-tw', name: 'Mock Mandarin', lang: 'zh-TW', localService: true, default: true } as SpeechSynthesisVoice
+    class Utterance implements MockUtterance {
+      text: string
+      voice: SpeechSynthesisVoice | null = null
+      lang = ''
+      rate = 1
+      pitch = 1
+      volume = 1
+      onstart: (() => void) | null = null
+      onend: (() => void) | null = null
+      onerror: (() => void) | null = null
+      constructor(text: string) { this.text = text }
+    }
+    const synth = {
+      getVoices: () => [voice],
+      speak: (utterance: MockUtterance) => {
+        active = utterance
+        queueMicrotask(() => utterance.onstart?.())
+      },
+      cancel: () => { active = null },
+      pause: () => {},
+      resume: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as SpeechSynthesis
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: Utterance })
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: synth })
+    ;(window as unknown as { releaseMockSpeech: () => void }).releaseMockSpeech = () => {
+      const utterance = active
+      active = null
+      utterance?.onend?.()
+    }
+    ;(window as unknown as { hasMockSpeech: () => boolean }).hasMockSpeech = () => active?.text === '這是一段沒有被截斷的開場旁白。'.repeat(30)
+  })
+  await page.goto('/')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  const puppetId = await firstPuppetId(page)
+  const longNarration = '這是一段沒有被截斷的開場旁白。'.repeat(30)
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  await importStory(page, JSON.stringify({
+    format: 'shadowplay-performance',
+    version: 1,
+    title: '完整說完再換下一句',
+    cast: [{ id: puppetId, name: '小赤龍（示範）' }],
+    cues: [
+      { kind: 'scene', scene: 'traditional', duration: 0.5 },
+      { kind: 'narrate', text: longNarration, duration: 0.5 },
+      { kind: 'say', puppetId, text: '下一句台詞', duration: 0.5 },
+    ],
+  }))
+  await page.getByRole('button', { name: '檢查故事並開始演出' }).click()
+  await page.getByRole('button', { name: '開始故事' }).click()
+  await expect(page.locator('.magic-subtitle p')).toHaveText(longNarration)
+  await page.waitForTimeout(900)
+  await expect(page.locator('.magic-subtitle p')).toHaveText(longNarration)
+  await expect.poll(() => page.evaluate(() => (window as unknown as { hasMockSpeech: () => boolean }).hasMockSpeech())).toBe(true)
+
+  await page.evaluate(() => (window as unknown as { releaseMockSpeech: () => void }).releaseMockSpeech())
+  await expect(page.locator('.magic-subtitle p')).toHaveText('下一句台詞')
+  const canvas = page.locator('canvas.theatre-canvas')
+  const withBubble = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
+  await page.getByRole('button', { name: '隱藏台詞框' }).click()
+  await expect.poll(() => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())).not.toBe(withBubble)
+  await page.getByRole('button', { name: '顯示台詞框' }).click()
+  await expect.poll(() => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())).toBe(withBubble)
+})
+
+test('keeps very long edited dialogue playable with the per-cue duration guardrail', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  const dialogue = '這是一段沒有字數上限的長台詞。'.repeat(100)
+  await page.locator('.story-cue--narrate textarea').first().fill(dialogue)
+  await expect(page.locator('.story-cue--narrate small').first()).toHaveText('600 秒')
+  await page.getByRole('button', { name: '檢查故事並開始演出' }).click()
+  await expect(page.getByRole('button', { name: '開始故事' })).toBeVisible()
+  await page.getByRole('button', { name: '關閉朗讀' }).click()
+  await page.getByRole('button', { name: '開始故事' }).click()
+  await expect(page.locator('.magic-subtitle p')).toHaveText(dialogue, { timeout: 10_000 })
+  await page.getByRole('button', { name: '離開故事', exact: true }).click()
+})
+
+test('uses every selected puppet in a cast larger than the old limit', async ({ page }) => {
+  await page.goto('/')
+  for (let index = 0; index < 6; index += 1) {
+    await page.getByRole('button', { name: '複製角色', exact: true }).click()
+    await expect(page.getByRole('listitem')).toHaveCount(4 + index)
+  }
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  while (await page.locator('.magic-cast-option input:not(:checked)').count() > 0) {
+    await page.locator('.magic-cast-option input:not(:checked)').first().check()
+  }
+  await page.getByRole('button', { name: '編一個故事草稿' }).click()
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(9)
+  await expect(page.locator('.story-cue--enter')).toHaveCount(9)
+  await page.getByRole('button', { name: '用外部 AI 幫我編' }).click()
+  const prompt = await page.getByRole('textbox', { name: 'AI 導演指引' }).inputValue()
+  expect(prompt.match(/\(id: /g)).toHaveLength(9)
+})
+
 test('supports keyboard playback, narration fallback, and fullscreen controls', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
@@ -188,11 +331,15 @@ test('supports keyboard playback, narration fallback, and fullscreen controls', 
   await page.getByRole('button', { name: '檢查故事並開始演出' }).click()
   await expect(page.getByRole('button', { name: '開始故事' })).toBeFocused()
   await expect(page.getByRole('img', { name: /皮影戲舞台/ })).toBeVisible()
-  const voice = page.getByRole('combobox', { name: '中文聲音' })
-  if (await voice.isVisible()) {
-    await voice.selectOption({ index: 0 })
-    await expect(page.locator('.magic-narrator-status')).toContainText('朗讀')
-  }
+  await page.locator('.magic-voice-settings summary').focus()
+  await page.keyboard.press('Space')
+  await expect(page.locator('.magic-voice-settings')).toHaveAttribute('open', '')
+  await page.keyboard.press('Space')
+  await expect(page.locator('.magic-voice-settings')).not.toHaveAttribute('open', '')
+  await page.locator('.magic-voice-settings summary').click()
+  await expect(page.getByRole('combobox', { name: '旁白聲音' })).toBeVisible()
+  await expect(page.getByRole('combobox', { name: '小赤龍（示範）的聲音' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '試聽第一個角色' })).toBeVisible()
   await page.getByRole('button', { name: '關閉朗讀' }).click()
   await expect(page.locator('.magic-narrator-status')).toHaveText('已關閉朗讀，故事仍可透過字幕理解。')
   await page.getByRole('button', { name: '開啟朗讀' }).click()
@@ -267,6 +414,23 @@ test('production plays an imported prepared story to completion with external in
   expect(requests.filter((url) => /^https?:/.test(url)).every((url) => url.startsWith('http://127.0.0.1:4173'))).toBe(true)
 })
 
+test('keeps preparation usable at tablet and small-laptop widths', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  for (const width of [700, 1000]) {
+    await page.setViewportSize({ width, height: 900 })
+    const dimensions = await page.evaluate(() => ({
+      viewport: innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      setupTop: document.querySelector('.magic-setup')!.getBoundingClientRect().top,
+      previewTop: document.querySelector('.magic-preview')!.getBoundingClientRect().top,
+    }))
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.viewport)
+    if (width === 700) expect(dimensions.setupTop).toBeLessThan(dimensions.previewTop)
+    await page.screenshot({ path: `artifacts/phase3-1/magic-${width}px.png`, fullPage: true })
+  }
+})
+
 test.describe('mobile magic theatre', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
@@ -277,12 +441,15 @@ test.describe('mobile magic theatre', () => {
     const preparation = await page.evaluate(() => ({
       viewport: innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
+      setupTop: document.querySelector('.magic-setup')!.getBoundingClientRect().top,
+      previewTop: document.querySelector('.magic-preview')!.getBoundingClientRect().top,
       smallButtons: Array.from(document.querySelectorAll('button')).filter((button) => {
         const rectangle = button.getBoundingClientRect()
         return rectangle.width > 0 && rectangle.height > 0 && rectangle.height < 44
       }).length,
     }))
     expect(preparation.scrollWidth).toBeLessThanOrEqual(preparation.viewport)
+    expect(preparation.setupTop).toBeLessThan(preparation.previewTop)
     expect(preparation.smallButtons).toBe(0)
     await page.screenshot({ path: 'artifacts/phase3/magic-preparation-mobile.png', fullPage: true })
 
@@ -306,6 +473,9 @@ test.describe('mobile magic theatre', () => {
     }))
     expect(playback.scrollWidth).toBeLessThanOrEqual(playback.viewport)
     expect(playback.smallButtons).toBe(0)
+    await page.locator('.magic-voice-settings summary').tap()
+    const voiceSettings = await page.locator('.magic-voice-settings').evaluate((node) => ({ width: node.getBoundingClientRect().width, scrollWidth: node.scrollWidth }))
+    expect(voiceSettings.scrollWidth).toBeLessThanOrEqual(voiceSettings.width)
     await page.screenshot({ path: 'artifacts/phase3/magic-performance-mobile.png', fullPage: true })
     await page.getByRole('button', { name: '開始故事' }).tap()
     await expect.poll(async () => Number(await page.getByRole('progressbar', { name: '故事進度' }).getAttribute('value'))).toBeGreaterThan(0)

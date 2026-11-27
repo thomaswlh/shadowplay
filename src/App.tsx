@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { LightingSettings, Puppet, PuppetAction, SceneId, TheatreProject } from './types'
-import { DEFAULT_LIGHTING, SCENES } from './types'
+import type { LightingSettings, Puppet, PuppetAction, SceneId, TheatreBackground, TheatreProject } from './types'
+import { DEFAULT_LIGHTING, isBuiltInScene, isSceneId, SCENES } from './types'
 import { loadProject, saveProject, saveProjectState } from './lib/storage'
 import { createExamplePuppets } from './lib/examples'
 import { clamp, fitScale, initialPosition, movePuppet } from './lib/stageMath'
 import { canvasToBlob, downloadBlob, loadImage } from './lib/imageProcessing'
 import { createProjectBackup, readProjectBackup } from './lib/projectBackup'
 import { usePuppetAssets } from './hooks/usePuppetAssets'
+import { useBackgroundAssets } from './hooks/useBackgroundAssets'
+import { BackgroundDialog } from './components/BackgroundDialog'
 import { ControlPanel } from './components/ControlPanel'
 import { HelpDialog } from './components/HelpDialog'
 import { ImportDialog } from './components/ImportDialog'
@@ -14,12 +16,13 @@ import { Modal } from './components/Modal'
 import { TheatreStage, type ActionRequest } from './components/TheatreStage'
 import { MagicTheatre } from './components/MagicTheatre'
 
-type Dialog = 'import' | 'help' | 'delete' | 'reset' | 'restore' | null
+type Dialog = 'import' | 'background' | 'delete-background' | 'help' | 'delete' | 'reset' | 'restore' | null
 type SaveStatus = 'saved' | 'saving' | 'error'
 const EMPTY_PUPPETS: Puppet[] = []
+const EMPTY_BACKGROUNDS: TheatreBackground[] = []
 
 function snapshot(project: TheatreProject): TheatreProject {
-  return { ...project, puppets: project.puppets.map((puppet) => ({ ...puppet })), lighting: { ...project.lighting } }
+  return { ...project, puppets: project.puppets.map((puppet) => ({ ...puppet })), lighting: { ...project.lighting }, backgrounds: project.backgrounds?.map((background) => ({ ...background })) }
 }
 
 export default function App() {
@@ -41,9 +44,11 @@ export default function App() {
   const [experience, setExperience] = useState<'manual' | 'magic'>('manual')
   const [lastCreativeScene, setLastCreativeScene] = useState<SceneId>('moonlight')
   const { assets, error: assetError } = usePuppetAssets(project?.puppets ?? EMPTY_PUPPETS)
+  const { images: backgroundImages, urls: backgroundUrls, error: backgroundError } = useBackgroundAssets(project?.backgrounds ?? EMPTY_BACKGROUNDS)
 
   const applyProject = useCallback((next: TheatreProject) => {
     projectRef.current = next
+    if (!isBuiltInScene(next.scene) && next.backgrounds?.some((background) => background.id === next.scene)) setLastCreativeScene(next.scene)
     saveProjectState(next)
     setProject(next)
     const generation = ++saveGeneration.current
@@ -82,8 +87,9 @@ export default function App() {
         const saved = await loadProject()
         if (!active) return
         if (saved) {
-          if (saved.version !== 1 || !Array.isArray(saved.puppets)) throw new Error('已儲存的作品格式無法讀取。')
-          applyProject(saved)
+          if (saved.version !== 1 || !Array.isArray(saved.puppets) || !isSceneId(saved.scene)) throw new Error('已儲存的作品格式無法讀取。')
+          const scene = isBuiltInScene(saved.scene) || saved.backgrounds?.some((background) => background.id === saved.scene) ? saved.scene : 'traditional'
+          applyProject({ ...saved, scene, backgrounds: saved.backgrounds ?? [] })
         } else {
           await initializeExamples()
         }
@@ -149,7 +155,7 @@ export default function App() {
       const target = event.target as HTMLElement
       const isEditing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
       if (dialog) return
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !isEditing) {
+      if (experience === 'manual' && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !isEditing) {
         event.preventDefault()
         undo()
       }
@@ -164,7 +170,7 @@ export default function App() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [dialog, presentation, undo])
+  }, [dialog, experience, presentation, undo])
 
   useEffect(() => {
     const handleFullscreen = () => {
@@ -226,12 +232,36 @@ export default function App() {
   }
 
   const changeScene = (scene: SceneId) => {
-    if (scene !== 'traditional') setLastCreativeScene(scene)
-    commit((current) => ({ ...current, scene }))
+    const current = projectRef.current
+    if (!current) return
+    const next = isBuiltInScene(scene) || current.backgrounds?.some((background) => background.id === scene) ? scene : 'moonlight'
+    commit((state) => ({ ...state, scene: next }))
   }
 
   const changeLighting = (lighting: Partial<LightingSettings>) => {
     commit((current) => ({ ...current, lighting: { ...current.lighting, ...lighting } }))
+  }
+
+  const addBackground = (background: TheatreBackground) => {
+    if ((projectRef.current?.backgrounds?.length ?? 0) >= 30) {
+      showToast('最多保存 30 個背景，請先移除不需要的背景。')
+      return
+    }
+    commit((current) => ({ ...current, backgrounds: [...(current.backgrounds ?? []), background], scene: background.id }))
+    setDialog(null)
+    showToast(`${background.name} 已加入舞台`)
+  }
+
+  const renameBackground = (id: SceneId, name: string) => {
+    commit((current) => ({ ...current, backgrounds: current.backgrounds?.map((background) => background.id === id ? { ...background, name } : background) }))
+  }
+
+  const deleteBackground = () => {
+    if (!projectRef.current || isBuiltInScene(projectRef.current.scene)) return
+    const removed = projectRef.current.backgrounds?.find((background) => background.id === projectRef.current?.scene)
+    commit((current) => ({ ...current, scene: 'traditional', backgrounds: current.backgrounds?.filter((background) => background.id !== current.scene) }))
+    setDialog(null)
+    showToast(`${removed?.name ?? '背景'} 已移除，可以按「復原」找回`)
   }
 
   const duplicateSelected = () => {
@@ -298,7 +328,7 @@ export default function App() {
     try {
       const backup = await createProjectBackup(current)
       downloadBlob(backup, `ShadowPlay-作品-${new Date().toISOString().slice(0, 10)}.json`)
-      showToast('整份作品已備份，包含原圖與去背結果')
+      showToast('整份作品已備份，包含角色、原圖、去背結果與自訂背景')
     } catch (reason) {
       showToast(reason instanceof Error ? reason.message : '作品備份失敗。')
     }
@@ -384,7 +414,13 @@ export default function App() {
   }
 
   const selected = project.puppets.find((puppet) => puppet.id === project.selectedId) ?? null
-  const currentScene = SCENES.find((scene) => scene.id === project.scene)!
+  const currentBackground = project.backgrounds?.find((background) => background.id === project.scene)
+  const currentScene = SCENES.find((scene) => scene.id === project.scene) ?? {
+    id: project.scene,
+    name: currentBackground?.name ?? '自訂幕景',
+    shortName: '自訂幕景',
+    description: '孩子準備的本機背景圖片',
+  }
   const visiblePuppets = project.puppets.filter((puppet) => puppet.visible)
 
   if (experience === 'magic') {
@@ -392,7 +428,8 @@ export default function App() {
       <MagicTheatre
         project={project}
         assets={assets}
-        assetError={assetError}
+        assetError={assetError || backgroundError}
+        backgroundImages={backgroundImages}
         onBack={() => setExperience('manual')}
         onAdd={() => {
           setExperience('manual')
@@ -419,6 +456,7 @@ export default function App() {
           selectedId={project.selectedId}
           scene={project.scene}
           lighting={project.lighting}
+          backgroundImages={backgroundImages}
           actionRequest={actionRequest}
           onActionComplete={completeAction}
           onSelect={selectPuppet}
@@ -475,7 +513,7 @@ export default function App() {
         </div>
       </header>
 
-      {assetError && <div className="app-alert" role="alert"><span>{assetError}</span><button className="text-button" type="button" onClick={() => window.location.reload()}>重新載入角色</button></div>}
+      {(assetError || backgroundError) && <div className="app-alert" role="alert"><span>{assetError || backgroundError}</span><button className="text-button" type="button" onClick={() => window.location.reload()}>重新載入素材</button></div>}
       {saveStatus === 'error' && <div className="app-alert" role="alert"><span>作品暫時無法儲存，請勿關閉頁面。可先下載原圖保留。</span><button className="text-button" type="button" onClick={() => {
         saveProject(project).then(() => { setSaveStatus('saved'); showToast('作品已儲存') }).catch(() => showToast('仍未儲存成功，請檢查瀏覽器空間'))
       }}>再試一次</button></div>}
@@ -487,6 +525,8 @@ export default function App() {
           selectedId={project.selectedId}
           scene={project.scene}
           lighting={project.lighting}
+          backgrounds={project.backgrounds ?? []}
+          backgroundUrls={backgroundUrls}
           onSelect={selectPuppet}
           onAdd={() => setDialog('import')}
           onRename={(id, name) => commit((current) => ({ ...current, puppets: current.puppets.map((puppet) => puppet.id === id ? { ...puppet, name } : puppet) }))}
@@ -507,6 +547,9 @@ export default function App() {
           onRestoreBackup={(file) => void restoreBackup(file)}
           onRestoreExamples={() => void restoreExamples()}
           onScene={changeScene}
+          onAddBackground={() => setDialog('background')}
+          onRenameBackground={renameBackground}
+          onDeleteBackground={() => setDialog('delete-background')}
           onLighting={changeLighting}
           onResetPositions={() => setDialog('reset')}
           onAction={performAction}
@@ -524,6 +567,7 @@ export default function App() {
             selectedId={project.selectedId}
             scene={project.scene}
             lighting={project.lighting}
+            backgroundImages={backgroundImages}
             actionRequest={actionRequest}
             onActionComplete={completeAction}
             onSelect={selectPuppet}
@@ -551,6 +595,16 @@ export default function App() {
       <footer className="app-footer"><span>影在光後，故事在孩子手中。</span><span>所有作品只留在這台電腦，不需要網路。</span></footer>
 
       {dialog === 'import' && <ImportDialog onClose={closeDialog} onAdd={(puppet) => void addPuppet(puppet)} />}
+      {dialog === 'background' && <BackgroundDialog onClose={closeDialog} onAdd={addBackground} />}
+      {dialog === 'delete-background' && (
+        <Modal title="移除這個背景？" description={`「${currentBackground?.name ?? '自訂背景'}」會從舞台與備份中移除。`} onClose={closeDialog}>
+          <p className="dialog-copy">若故事曾使用這個背景，之後需要重新選一個場景。按「復原」可以找回。</p>
+          <div className="modal-footer">
+            <button className="button button--secondary" type="button" onClick={closeDialog}>先留著</button>
+            <button className="button button--danger" type="button" onClick={deleteBackground}>移除背景</button>
+          </div>
+        </Modal>
+      )}
       {dialog === 'help' && <HelpDialog onClose={closeDialog} />}
       {dialog === 'delete' && (
         <Modal title="移除這個角色？" description={selected ? `「${selected.name}」會從舞台消失，原始照片也會一起移除。` : undefined} onClose={closeDialog}>

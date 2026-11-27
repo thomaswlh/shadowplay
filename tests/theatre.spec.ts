@@ -435,6 +435,14 @@ test.describe('mobile', () => {
     await page.screenshot({ path: 'artifacts/e2e-mobile-import.png', fullPage: true })
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await page.getByRole('button', { name: '加入自訂背景' }).tap()
+    const backgroundDialog = page.getByRole('dialog')
+    await expect(backgroundDialog).toBeVisible()
+    const backgroundDimensions = await backgroundDialog.evaluate((node) => ({ width: node.getBoundingClientRect().width, scrollWidth: node.scrollWidth }))
+    expect(backgroundDimensions.width).toBeLessThanOrEqual(390)
+    expect(backgroundDimensions.scrollWidth).toBeLessThanOrEqual(390)
+    await page.screenshot({ path: 'artifacts/phase3-1/custom-background-mobile.png', fullPage: true })
   })
 })
 
@@ -486,6 +494,63 @@ test('portable project backup restores artwork and stage settings', async ({ pag
   await expect(page.getByRole('heading', { name: '傳統皮影戲', exact: true })).toBeVisible()
   await expect(page.getByRole('listitem')).toHaveCount(3)
   await expect(page.locator('.stage-status')).toHaveCount(0)
+})
+
+test('custom backgrounds persist, play in Magic Theatre, and survive backup recovery', async ({ page }) => {
+  await page.goto('/')
+  const background = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 640
+    canvas.height = 400
+    const context = canvas.getContext('2d')!
+    context.fillStyle = '#d8c49a'
+    context.fillRect(0, 0, 640, 400)
+    context.fillStyle = '#6f8b67'
+    context.fillRect(0, 260, 640, 140)
+    context.fillStyle = '#a63d31'
+    context.fillRect(70, 120, 150, 140)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  await page.getByRole('button', { name: '加入自訂背景' }).click()
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: '孩子的院子.png', mimeType: 'image/png', buffer: Buffer.from(background, 'base64') })
+  await expect(page.getByRole('textbox', { name: '背景名字' })).toHaveValue('孩子的院子')
+  await expect(page.getByRole('img', { name: '即將加入的自訂背景預覽' })).toBeVisible()
+  await page.screenshot({ path: 'artifacts/phase3-1/custom-background-import.png', fullPage: true })
+  await page.getByRole('button', { name: '加入背景', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '孩子的院子', exact: true })).toBeVisible()
+
+  await page.getByRole('textbox', { name: '背景名字' }).fill('奶奶家的院子')
+  await page.getByRole('textbox', { name: '背景名字' }).press('Tab')
+  await expect(page.getByRole('heading', { name: '奶奶家的院子', exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '奶奶家的院子', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  await expect(page.locator('.story-cue--scene').first()).toContainText('換成奶奶家的院子')
+  await page.getByRole('button', { name: '回到皮影戲' }).click()
+
+  const backupDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: '備份整份作品' }).click()
+  const backup = await backupDownload
+  const bytes = await readFile((await backup.path())!)
+  const parsed = JSON.parse(bytes.toString())
+  expect(parsed.project.backgrounds).toHaveLength(1)
+  expect(parsed.project.backgrounds[0].image).toMatch(/^data:image\/png;base64,/)
+
+  await page.getByRole('button', { name: '移除這個背景' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '移除背景' }).click()
+  await expect(page.getByRole('heading', { name: '傳統皮影戲', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '復原', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '奶奶家的院子', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: '移除這個背景' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '移除背景' }).click()
+  await page.getByRole('button', { name: '奇想世界', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '月夜山林', exact: true })).toBeVisible()
+  await page.locator('input[accept=".json,application/json"]').setInputFiles({ name: 'background-backup.json', mimeType: 'application/json', buffer: bytes })
+  await page.getByRole('dialog').getByRole('button', { name: '還原這份備份' }).click()
+  await expect(page.getByRole('heading', { name: '奶奶家的院子', exact: true })).toBeVisible()
+  await page.screenshot({ path: 'artifacts/phase3-1/custom-background-restored.png', fullPage: true })
 })
 
 test('production app performs with external internet blocked and local server available', async ({ page, context }) => {

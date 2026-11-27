@@ -1,11 +1,11 @@
 import type { LightingSettings, Puppet, PuppetAsset, TheatreProject } from '../types'
 import { DEFAULT_LIGHTING } from '../types'
-import { movePuppet, SCREEN } from './stageMath'
+import { movePuppet, puppetBounds, SCREEN } from './stageMath'
 import type { Performance, PerformanceCue } from './performance'
 import type { ActionFrame } from '../components/TheatreStage'
 
 function copyProject(project: TheatreProject): TheatreProject {
-  return { ...project, puppets: project.puppets.map((puppet) => ({ ...puppet })), lighting: { ...project.lighting } }
+  return { ...project, puppets: project.puppets.map((puppet) => ({ ...puppet })), lighting: { ...project.lighting }, backgrounds: project.backgrounds?.map((background) => ({ ...background })) }
 }
 
 export function createPerformanceProject(performance: Performance, project: TheatreProject): TheatreProject {
@@ -15,6 +15,7 @@ export function createPerformanceProject(performance: Performance, project: Thea
     selectedId: null,
     scene: 'traditional',
     lighting: { ...DEFAULT_LIGHTING },
+    backgrounds: project.backgrounds,
     puppets: performance.cast.map((entry) => ({ ...byId.get(entry.id)!, visible: false })),
   }
 }
@@ -38,24 +39,24 @@ export function applyPerformanceCue(
   reducedMotion = false,
 ): TheatreProject {
   const amount = Math.max(0, Math.min(1, ease(progress)))
-  if (cue.kind === 'scene') return progress > 0 ? { ...project, scene: cue.scene } : project
+  if (cue.kind === 'scene') return progress >= 0.5 ? { ...project, scene: cue.scene } : project
   if (cue.kind === 'light') {
-    if (progress <= 0) return project
     const lighting: LightingSettings = { ...project.lighting }
-    if (cue.intensity !== undefined) lighting.intensity = cue.intensity
-    if (cue.softness !== undefined) lighting.softness = cue.softness
-    if (cue.silhouette !== undefined) lighting.silhouette = cue.silhouette
+    if (cue.intensity !== undefined) lighting.intensity = project.lighting.intensity + (cue.intensity - project.lighting.intensity) * amount
+    if (cue.softness !== undefined) lighting.softness = project.lighting.softness + (cue.softness - project.lighting.softness) * amount
+    if (cue.silhouette !== undefined && progress >= 0.5) lighting.silhouette = cue.silhouette
     return { ...project, lighting }
   }
   if (cue.kind === 'say' || cue.kind === 'narrate' || cue.kind === 'action') return project
   const puppet = project.puppets.find((entry) => entry.id === cue.puppetId)
+  if (!puppet) return project
   const asset = assets[cue.puppetId]
-  if (!puppet || !asset) return project
 
   if (cue.kind === 'enter') {
-    const target = movePuppet(puppet, asset.image, cue.x, cue.y)
-    if (reducedMotion) return replacePuppet(project, puppet.id, { visible: true, x: target.x, y: target.y })
-    const startX = cue.from === 'right' ? SCREEN.x + SCREEN.width + 120 : SCREEN.x - 120
+    const target = asset ? movePuppet(puppet, asset.image, cue.x, cue.y) : { x: cue.x, y: cue.y }
+    if (reducedMotion) return replacePuppet(project, puppet.id, { visible: true, ...target })
+    const halfWidth = asset ? puppetBounds(puppet, asset.image).width / 2 : 120 * puppet.scale
+    const startX = cue.from === 'right' ? SCREEN.x + SCREEN.width + halfWidth + 24 : SCREEN.x - halfWidth - 24
     return replacePuppet(project, puppet.id, {
       visible: true,
       x: startX + (target.x - startX) * amount,
@@ -63,15 +64,16 @@ export function applyPerformanceCue(
     })
   }
   if (cue.kind === 'move') {
-    const target = movePuppet(puppet, asset.image, cue.x, cue.y)
-    if (reducedMotion) return replacePuppet(project, puppet.id, { x: target.x, y: target.y })
+    const target = asset ? movePuppet(puppet, asset.image, cue.x, cue.y) : { x: cue.x, y: cue.y }
+    if (reducedMotion) return replacePuppet(project, puppet.id, target)
     return replacePuppet(project, puppet.id, {
       x: puppet.x + (target.x - puppet.x) * amount,
       y: puppet.y + (target.y - puppet.y) * amount,
     })
   }
   if (reducedMotion) return replacePuppet(project, puppet.id, { visible: false })
-  const targetX = cue.to === 'left' ? SCREEN.x - 120 : SCREEN.x + SCREEN.width + 120
+  const halfWidth = asset ? puppetBounds(puppet, asset.image).width / 2 : 120 * puppet.scale
+  const targetX = cue.to === 'left' ? SCREEN.x - halfWidth - 24 : SCREEN.x + SCREEN.width + halfWidth + 24
   return replacePuppet(project, puppet.id, {
     x: puppet.x + (targetX - puppet.x) * amount,
     visible: progress < 1,

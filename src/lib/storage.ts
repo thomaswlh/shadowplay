@@ -1,4 +1,5 @@
 import type { TheatreProject } from '../types'
+import { isBuiltInScene, isSceneId } from '../types'
 
 const DATABASE_NAME = 'shadowplay-theatre'
 const STORE_NAME = 'projects'
@@ -21,11 +22,17 @@ function isLocalPuppet(value: unknown): value is Record<string, unknown> & { id:
     && typeof value.flipX === 'boolean' && typeof value.visible === 'boolean' && typeof value.isExample === 'boolean'
 }
 
+function isLocalBackground(value: unknown): value is Record<string, unknown> & { id: string; name: string; width: number; height: number } {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.name === 'string'
+    && typeof value.width === 'number' && Number.isFinite(value.width) && value.width > 0
+    && typeof value.height === 'number' && Number.isFinite(value.height) && value.height > 0
+}
+
 function readLocalState(): TheatreProject | null {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STATE_KEY) ?? 'null')
     if (!isRecord(parsed) || parsed.version !== 1 || !Array.isArray(parsed.puppets)
-      || !['traditional', 'moonlight', 'storybook'].includes(parsed.scene as string)
+      || !isSceneId(parsed.scene)
       || !isRecord(parsed.lighting)
       || (parsed.selectedId !== null && typeof parsed.selectedId !== 'string')) return null
     const lighting = parsed.lighting
@@ -52,6 +59,7 @@ export function saveProjectState(project: TheatreProject): void {
       visible: puppet.visible,
       isExample: puppet.isExample,
     })),
+    backgrounds: project.backgrounds?.map(({ id, name, width, height }) => ({ id, name, width, height })),
   }
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(state))
@@ -69,7 +77,19 @@ function mergeLocalState(saved: TheatreProject): TheatreProject {
     return recent ? { ...puppet, ...recent, originalBlob: puppet.originalBlob, processedBlob: puppet.processedBlob } : puppet
   })
   const selectedId = local.selectedId && puppets.some((puppet) => puppet.id === local.selectedId) ? local.selectedId : saved.selectedId
-  return { ...saved, puppets, selectedId, scene: local.scene, lighting: local.lighting }
+  const localBackgrounds = Array.isArray(local.backgrounds) ? local.backgrounds.filter(isLocalBackground) : undefined
+  const backgrounds = saved.backgrounds === undefined
+    ? undefined
+    : localBackgrounds === undefined
+      ? saved.backgrounds
+      : saved.backgrounds.flatMap((background) => {
+        const recent = localBackgrounds.find((entry) => entry.id === background.id)
+        return recent ? [{ ...background, name: recent.name, width: recent.width, height: recent.height }] : []
+      })
+  const localSceneExists = isBuiltInScene(local.scene) || backgrounds?.some((background) => background.id === local.scene)
+  const savedSceneExists = isBuiltInScene(saved.scene) || backgrounds?.some((background) => background.id === saved.scene)
+  const scene = localSceneExists ? local.scene : savedSceneExists ? saved.scene : 'traditional'
+  return { ...saved, puppets, selectedId, scene, lighting: local.lighting, ...(backgrounds === undefined ? {} : { backgrounds }) }
 }
 
 function openDatabase(): Promise<IDBDatabase> {

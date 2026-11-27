@@ -39,6 +39,46 @@ describe('project backups', () => {
     expect(await restored.puppets[0].processedBlob.text()).toBe('processed')
   })
 
+  it('round-trips custom backgrounds and their selected scene', async () => {
+    const source = project()
+    source.scene = 'background:garden'
+    source.backgrounds = [{ id: source.scene, name: '奶奶家的院子', blob: new Blob(['background'], { type: 'image/png' }), width: 640, height: 400 }]
+    const file = new File([await createProjectBackup(source)], 'background-backup.json', { type: 'application/json' })
+    const restored = await readProjectBackup(file)
+
+    expect(restored).toEqual(source)
+    expect(await restored.backgrounds![0].blob.text()).toBe('background')
+  })
+
+  it('reads old backups without adding a backgrounds field', async () => {
+    const source = project()
+    const backup = JSON.parse(await (await createProjectBackup(source)).text())
+    delete backup.project.backgrounds
+    const restored = await readProjectBackup(new File([JSON.stringify(backup)], 'old-backup.json'))
+
+    expect(restored).toEqual(source)
+    expect(restored).not.toHaveProperty('backgrounds')
+  })
+
+  it('rejects unsafe, duplicate, and missing custom backgrounds', async () => {
+    const source = project()
+    source.scene = 'background:garden'
+    source.backgrounds = [{ id: source.scene, name: '院子', blob: new Blob(['background'], { type: 'image/png' }), width: 640, height: 400 }]
+    const backup = JSON.parse(await (await createProjectBackup(source)).text())
+
+    const unsafe = structuredClone(backup)
+    unsafe.project.backgrounds[0].image = 'data:image/svg+xml;base64,PHN2Zy8+'
+    await expect(readProjectBackup(new File([JSON.stringify(unsafe)], 'unsafe.json'))).rejects.toThrow('不支援的圖片格式')
+
+    const duplicate = structuredClone(backup)
+    duplicate.project.backgrounds.push(duplicate.project.backgrounds[0])
+    await expect(readProjectBackup(new File([JSON.stringify(duplicate)], 'duplicate.json'))).rejects.toThrow('背景編號重複')
+
+    const missing = structuredClone(backup)
+    missing.project.backgrounds = []
+    await expect(readProjectBackup(new File([JSON.stringify(missing)], 'missing.json'))).rejects.toThrow('目前背景不存在')
+  })
+
   it('accepts the bundled SVG examples', async () => {
     const source = project()
     source.puppets[0] = { ...puppet('example'), isExample: true, originalBlob: new Blob(['<svg/>'], { type: 'image/svg+xml' }), processedBlob: new Blob(['<svg/>'], { type: 'image/svg+xml' }) }

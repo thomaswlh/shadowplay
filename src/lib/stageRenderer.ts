@@ -251,7 +251,7 @@ function drawTraditionalFront(context: CanvasRenderingContext2D) {
   context.fillText('皮 影 小 戲 台', 600, 676)
 }
 
-function drawModernFront(context: CanvasRenderingContext2D, scene: SceneId) {
+function drawModernFront(context: CanvasRenderingContext2D, scene: SceneId, title = '') {
   context.fillStyle = scene === 'moonlight' ? '#101b22' : '#273227'
   context.beginPath()
   context.roundRect(68, 50, STAGE_WIDTH - 136, STAGE_HEIGHT - 100, 10)
@@ -265,7 +265,81 @@ function drawModernFront(context: CanvasRenderingContext2D, scene: SceneId) {
   context.font = '25px "Songti TC", "Noto Serif TC", serif'
   context.textAlign = 'center'
   context.textBaseline = 'middle'
-  context.fillText(scene === 'moonlight' ? '月 夜 山 林' : '紙 上 奇 遇', 600, 677)
+  context.fillText(title || (scene === 'moonlight' ? '月 夜 山 林' : '紙 上 奇 遇'), 600, 677)
+}
+
+function drawCustomBack(context: CanvasRenderingContext2D, image: HTMLImageElement, lighting: LightingSettings) {
+  const scale = Math.max(SCREEN.width / image.naturalWidth, SCREEN.height / image.naturalHeight)
+  const width = image.naturalWidth * scale
+  const height = image.naturalHeight * scale
+  context.save()
+  context.beginPath()
+  context.rect(SCREEN.x, SCREEN.y, SCREEN.width, SCREEN.height)
+  context.clip()
+  context.filter = `brightness(${0.58 + lighting.intensity / 170}) saturate(0.92)`
+  context.drawImage(image, SCREEN.x + (SCREEN.width - width) / 2, SCREEN.y + (SCREEN.height - height) / 2, width, height)
+  context.restore()
+  context.fillStyle = `rgba(45, 27, 15, ${(100 - lighting.intensity) / 230})`
+  context.fillRect(SCREEN.x, SCREEN.y, SCREEN.width, SCREEN.height)
+  drawPaperFibers(context)
+}
+
+export function wrapText(context: CanvasRenderingContext2D, text: string, maximumWidth: number, maximumLines = Number.POSITIVE_INFINITY): string[] {
+  const lines: string[] = []
+  let line = ''
+  for (const character of text) {
+    if (line && context.measureText(line + character).width > maximumWidth) {
+      if (lines.length === maximumLines - 1) {
+        let lastLine = line
+        while (lastLine && context.measureText(`${lastLine}…`).width > maximumWidth) lastLine = lastLine.slice(0, -1)
+        lines.push(`${lastLine}…`)
+        return lines
+      }
+      lines.push(line)
+      line = character
+    } else {
+      line += character
+    }
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+function drawSpeechBubble(context: CanvasRenderingContext2D, puppet: Puppet, image: HTMLImageElement, text: string) {
+  context.save()
+  context.font = '22px "Songti TC", "Noto Serif TC", serif'
+  const lines = wrapText(context, text, 270, 4)
+  const width = Math.min(310, Math.max(150, ...lines.map((line) => context.measureText(line).width)) + 36)
+  const height = 30 + lines.length * 30
+  const { height: puppetHeight } = puppetBounds(puppet, image)
+  const anchorX = Math.max(SCREEN.x + width / 2 + 12, Math.min(SCREEN.x + SCREEN.width - width / 2 - 12, puppet.x))
+  const preferredY = puppet.y - puppetHeight / 2 - height - 18
+  const y = preferredY >= SCREEN.y + 12 ? preferredY : Math.min(SCREEN.y + SCREEN.height - height - 12, puppet.y + puppetHeight / 2 + 18)
+  const x = anchorX - width / 2
+  context.shadowColor = 'rgba(20, 12, 8, 0.28)'
+  context.shadowBlur = 12
+  context.shadowOffsetY = 4
+  context.fillStyle = '#fff0c9'
+  context.strokeStyle = '#8f3329'
+  context.lineWidth = 3
+  roundedRect(context, x, y, width, height, 12)
+  context.fill()
+  context.stroke()
+  context.shadowColor = 'transparent'
+  const tipX = Math.max(x + 24, Math.min(x + width - 24, puppet.x))
+  const tipY = preferredY >= SCREEN.y + 12 ? y + height : y
+  context.beginPath()
+  context.moveTo(tipX - 10, tipY)
+  context.lineTo(tipX + 10, tipY)
+  context.lineTo(Math.max(x + 18, Math.min(x + width - 18, puppet.x)), preferredY >= SCREEN.y + 12 ? tipY + 18 : tipY - 18)
+  context.closePath()
+  context.fill()
+  context.stroke()
+  context.fillStyle = '#2c1a12'
+  context.textAlign = 'left'
+  context.textBaseline = 'top'
+  lines.forEach((line, index) => context.fillText(line, x + 18, y + 13 + index * 30))
+  context.restore()
 }
 
 export function renderTheatre(
@@ -276,6 +350,8 @@ export function renderTheatre(
   assets: Record<string, PuppetAsset>,
   selectedId: string | null,
   action: ActionFrame | null,
+  speechBubble: { puppetId: string; text: string } | null = null,
+  backgroundImage?: HTMLImageElement,
 ) {
   context.clearRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
   context.fillStyle = '#17120f'
@@ -283,7 +359,9 @@ export function renderTheatre(
 
   if (scene === 'traditional') drawTraditionalBack(context, lighting)
   else if (scene === 'moonlight') drawMoonlightBack(context)
-  else drawStorybookBack(context)
+  else if (scene === 'storybook') drawStorybookBack(context)
+  else if (backgroundImage) drawCustomBack(context, backgroundImage, lighting)
+  else drawTraditionalBack(context, lighting)
 
   context.save()
   context.beginPath()
@@ -324,7 +402,12 @@ export function renderTheatre(
   context.restore()
 
   if (scene === 'traditional') drawTraditionalFront(context)
-  else drawModernFront(context, scene)
+  else if (scene === 'moonlight' || scene === 'storybook') drawModernFront(context, scene)
+  else drawModernFront(context, 'storybook', '自 訂 幕 景')
+
+  const speaking = speechBubble ? puppets.find((puppet) => puppet.id === speechBubble.puppetId) : null
+  const speakingAsset = speaking ? assets[speaking.id] : null
+  if (speaking?.visible && speakingAsset && speechBubble) drawSpeechBubble(context, speaking, speakingAsset.image, speechBubble.text)
 
   const selected = puppets.find((puppet) => puppet.id === selectedId)
   const selectedAsset = selected ? assets[selected.id] : null

@@ -1,4 +1,5 @@
-export type SceneId = 'traditional' | 'moonlight' | 'storybook'
+export type BuiltInSceneId = 'traditional' | 'moonlight' | 'storybook'
+export type SceneId = BuiltInSceneId | `background:${string}`
 export type BackgroundMode = 'auto' | 'light' | 'dark' | 'sample'
 export type PuppetAction = 'jump' | 'wiggle'
 
@@ -22,12 +23,30 @@ export interface Puppet {
   isExample: boolean
 }
 
+export interface TheatreBackground {
+  id: SceneId
+  name: string
+  blob: Blob
+  width: number
+  height: number
+}
+
 export interface TheatreProject {
   version: 1
   puppets: Puppet[]
   selectedId: string | null
   scene: SceneId
   lighting: LightingSettings
+  backgrounds?: TheatreBackground[]
+}
+
+export function isBuiltInScene(scene: SceneId): scene is BuiltInSceneId {
+  return scene === 'traditional' || scene === 'moonlight' || scene === 'storybook'
+}
+
+export function isSceneId(value: unknown): value is SceneId {
+  return value === 'traditional' || value === 'moonlight' || value === 'storybook'
+    || (typeof value === 'string' && /^background:[a-zA-Z0-9-]{1,80}$/.test(value))
 }
 
 export interface PuppetAsset {

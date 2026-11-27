@@ -1,20 +1,26 @@
-import type { LightingSettings, Puppet, TheatreProject } from '../types'
+import type { LightingSettings, Puppet, SceneId, TheatreBackground, TheatreProject } from '../types'
+import { isBuiltInScene, isSceneId } from '../types'
 
 const FORMAT = 'shadowplay-project'
 const MAX_BACKUP_BYTES = 150 * 1024 * 1024
 const MAX_PUPPETS = 100
 const MAX_IMAGE_BYTES = 30 * 1024 * 1024
+const MAX_BACKGROUNDS = 30
 
 interface BackupPuppet extends Omit<Puppet, 'originalBlob' | 'processedBlob'> {
   original: string
   processed: string
 }
 
+interface BackupBackground extends Omit<TheatreBackground, 'blob'> {
+  image: string
+}
+
 interface ProjectBackup {
   format: typeof FORMAT
   version: 1
   exportedAt: string
-  project: Omit<TheatreProject, 'puppets'> & { puppets: BackupPuppet[] }
+  project: Omit<TheatreProject, 'puppets' | 'backgrounds'> & { puppets: BackupPuppet[], backgrounds?: BackupBackground[] }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -58,6 +64,16 @@ function dataUrlToBlob(value: unknown, allowSvg: boolean): Blob {
   return new Blob([bytes], { type: match[1] })
 }
 
+function parseBackground(value: unknown): TheatreBackground {
+  if (!isRecord(value) || !isSceneId(value.id) || isBuiltInScene(value.id)
+    || typeof value.name !== 'string' || !value.name.trim() || value.name.length > 100
+    || !isFiniteNumber(value.width) || value.width < 1 || value.width > 1600
+    || !isFiniteNumber(value.height) || value.height < 1 || value.height > 1600) {
+    throw new Error('備份中的背景資料不完整。')
+  }
+  return { id: value.id as SceneId, name: value.name.trim(), blob: dataUrlToBlob(value.image, false), width: value.width, height: value.height }
+}
+
 function parsePuppet(value: unknown): Puppet {
   if (!isRecord(value)
     || typeof value.id !== 'string' || value.id.length === 0 || value.id.length > 100
@@ -84,6 +100,13 @@ function parsePuppet(value: unknown): Puppet {
 }
 
 export async function createProjectBackup(project: TheatreProject): Promise<Blob> {
+  const backgrounds = project.backgrounds === undefined ? undefined : await Promise.all(project.backgrounds.map(async (background) => ({
+    id: background.id,
+    name: background.name,
+    width: background.width,
+    height: background.height,
+    image: await blobToDataUrl(background.blob),
+  })))
   const backup: ProjectBackup = {
     format: FORMAT,
     version: 1,
@@ -93,6 +116,7 @@ export async function createProjectBackup(project: TheatreProject): Promise<Blob
       selectedId: project.selectedId,
       scene: project.scene,
       lighting: { ...project.lighting },
+      ...(backgrounds === undefined ? {} : { backgrounds }),
       puppets: await Promise.all(project.puppets.map(async (puppet) => ({
         id: puppet.id,
         name: puppet.name,
@@ -126,7 +150,8 @@ export async function readProjectBackup(file: File): Promise<TheatreProject> {
   }
   const source = parsed.project
   if (source.version !== 1 || !Array.isArray(source.puppets) || source.puppets.length > MAX_PUPPETS
-    || !['traditional', 'moonlight', 'storybook'].includes(source.scene as string)
+    || !isSceneId(source.scene)
+    || (source.backgrounds !== undefined && (!Array.isArray(source.backgrounds) || source.backgrounds.length > MAX_BACKGROUNDS))
     || !isLighting(source.lighting)
     || (source.selectedId !== null && typeof source.selectedId !== 'string')) {
     throw new Error('備份中的舞台資料不完整。')
@@ -135,11 +160,15 @@ export async function readProjectBackup(file: File): Promise<TheatreProject> {
   if (new Set(puppets.map((puppet) => puppet.id)).size !== puppets.length) throw new Error('備份中的角色編號重複。')
   const selectedId = source.selectedId as string | null
   if (selectedId !== null && !puppets.some((puppet) => puppet.id === selectedId)) throw new Error('備份中的選取角色不存在。')
+  const backgrounds = (source.backgrounds ?? []).map(parseBackground)
+  if (new Set(backgrounds.map((background) => background.id)).size !== backgrounds.length) throw new Error('備份中的背景編號重複。')
+  if (!isBuiltInScene(source.scene) && !backgrounds.some((background) => background.id === source.scene)) throw new Error('備份中的目前背景不存在。')
   return {
     version: 1,
     puppets,
     selectedId,
-    scene: source.scene as TheatreProject['scene'],
+    scene: source.scene,
     lighting: { ...source.lighting },
+    ...(source.backgrounds === undefined ? {} : { backgrounds }),
   }
 }

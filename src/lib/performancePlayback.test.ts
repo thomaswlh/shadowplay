@@ -46,6 +46,38 @@ describe('performance playback', () => {
     expect(exited.puppets[0].visible).toBe(false)
   })
 
+  it('carries custom backgrounds without mutating the saved project', () => {
+    const background = { id: 'background:garden' as const, name: '院子', blob: new Blob(), width: 640, height: 400 }
+    const source = { ...project, backgrounds: [background] }
+    const performance = createExamplePerformance([puppet], [background])
+    const stage = createPerformanceProject(performance, source)
+
+    expect(stage.backgrounds).toEqual([background])
+    expect(stage.puppets[0].visible).toBe(false)
+    expect(source.puppets[0].visible).toBe(false)
+    expect(source.scene).toBe('traditional')
+    expect(applyPerformanceCue(stage, { kind: 'scene', scene: background.id, duration: 2 }, 0.49, assets).scene).toBe('traditional')
+    expect(applyPerformanceCue(stage, { kind: 'scene', scene: background.id, duration: 2 }, 0.5, assets).scene).toBe(background.id)
+  })
+
+  it('interpolates lighting across a cue', () => {
+    const stage = { ...project, lighting: { intensity: 40, softness: 20, silhouette: false } }
+    const halfway = applyPerformanceCue(stage, { kind: 'light', intensity: 80, softness: 60, silhouette: true, duration: 1 }, 0.5, assets)
+
+    expect(halfway.lighting).toEqual({ intensity: 60, softness: 40, silhouette: true })
+    expect(stage.lighting).toEqual({ intensity: 40, softness: 20, silhouette: false })
+  })
+
+  it('moves missing assets and accounts for puppet width at the stage edge', () => {
+    const enter: PerformanceCue = { kind: 'enter', puppetId: 'dino', x: 700, y: 420, from: 'left', duration: 1.5 }
+    const withoutAsset = applyPerformanceCue(project, enter, 0, {})
+    const withAsset = applyPerformanceCue(project, enter, 0, assets)
+
+    expect(withoutAsset.puppets[0].x).toBe(-8)
+    expect(withAsset.puppets[0].x).toBeCloseTo(112 - (310 * puppet.scale * (200 / 300)) / 2 - 24)
+    expect(applyPerformanceCue(withoutAsset, { kind: 'move', puppetId: 'dino', x: 800, y: 300, duration: 1 }, 1, {}).puppets[0]).toMatchObject({ x: 800, y: 300 })
+  })
+
   it('retains eased movement when reduced motion is not requested', () => {
     const enter: PerformanceCue = { kind: 'enter', puppetId: 'dino', x: 700, y: 420, from: 'left', duration: 1.5 }
     const target = movePuppet(puppet, image, enter.x, enter.y)

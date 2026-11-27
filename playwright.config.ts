@@ -1,4 +1,7 @@
+import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
+
+const systemChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 export default defineConfig({
   testDir: './tests',
@@ -10,9 +13,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:5173',
     viewport: { width: 1440, height: 1000 },
     headless: true,
-    launchOptions: {
-      executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    },
+    launchOptions: existsSync(systemChrome) ? { executablePath: systemChrome } : {},
   },
   webServer: [
     {

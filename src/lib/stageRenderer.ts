@@ -2,6 +2,7 @@ import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId } fro
 import { puppetBounds, SCREEN, STAGE_HEIGHT, STAGE_WIDTH } from './stageMath'
 
 interface ActionFrame {
+  puppetId: string
   type: PuppetAction
   progress: number
 }
@@ -296,9 +297,9 @@ export function renderTheatre(
     let offsetX = 0
     let offsetY = 0
     let actionRotation = 0
-    if (action?.type === 'jump') {
+    if (action?.puppetId === puppet.id && action.type === 'jump') {
       offsetY = -Math.sin(action.progress * Math.PI) * 86
-    } else if (action?.type === 'wiggle') {
+    } else if (action?.puppetId === puppet.id && action.type === 'wiggle') {
       actionRotation = Math.sin(action.progress * Math.PI * 6) * 0.15 * (1 - action.progress)
       offsetY = -Math.sin(action.progress * Math.PI) * 13
     }

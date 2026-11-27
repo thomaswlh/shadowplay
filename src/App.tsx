@@ -193,6 +193,10 @@ export default function App() {
     if (projectRef.current?.selectedId) nudgePuppet(projectRef.current.selectedId, changes)
   }
 
+  const completeAction = useCallback((nonce: number) => {
+    setActionRequest((current) => current?.nonce === nonce ? null : current)
+  }, [])
+
   const performAction = (type: PuppetAction) => {
     const current = projectRef.current
     const selected = current?.puppets.find((puppet) => puppet.id === current.selectedId)
@@ -336,6 +340,7 @@ export default function App() {
           scene={project.scene}
           lighting={project.lighting}
           actionRequest={actionRequest}
+          onActionComplete={completeAction}
           onSelect={selectPuppet}
           onDragStart={pushHistory}
           onDragEnd={() => {}}
@@ -431,6 +436,7 @@ export default function App() {
             scene={project.scene}
             lighting={project.lighting}
             actionRequest={actionRequest}
+            onActionComplete={completeAction}
             onSelect={selectPuppet}
             onDragStart={pushHistory}
             onDragEnd={() => {}}

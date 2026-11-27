@@ -17,6 +17,7 @@ interface TheatreStageProps {
   lighting: LightingSettings
   actionRequest: ActionRequest | null
   interactive?: boolean
+  onActionComplete: (nonce: number) => void
   onSelect: (id: string) => void
   onDragStart: () => void
   onDragEnd: () => void
@@ -40,6 +41,7 @@ export function TheatreStage({
   lighting,
   actionRequest,
   interactive = true,
+  onActionComplete,
   onSelect,
   onDragStart,
   onDragEnd,
@@ -75,6 +77,7 @@ export function TheatreStage({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setActionFrame(null)
       draw()
+      onActionComplete(actionRequest.nonce)
       return
     }
 
@@ -85,11 +88,14 @@ export function TheatreStage({
       const progress = Math.min(1, (now - startedAt) / duration)
       setActionFrame({ puppetId: actionRequest.puppetId, type: actionRequest.type, progress })
       if (progress < 1) animationFrame = requestAnimationFrame(animate)
-      else setActionFrame(null)
+      else {
+        setActionFrame(null)
+        onActionComplete(actionRequest.nonce)
+      }
     }
     animationFrame = requestAnimationFrame(animate)
     return () => cancelAnimationFrame(animationFrame)
-  }, [actionRequest])
+  }, [actionRequest, onActionComplete])
 
   const stagePoint = (event: PointerEvent<HTMLCanvasElement>) => {
     const rectangle = event.currentTarget.getBoundingClientRect()

@@ -36,6 +36,11 @@ async function readProject(page: Page): Promise<{ puppets: StoredPuppet[]; scene
       get.onerror = () => reject(new Error('Project read failed'))
       get.onsuccess = () => {
         const project = get.result
+        if (!project) {
+          database.close()
+          reject(new Error('Project has not been saved yet'))
+          return
+        }
         resolve({
           scene: project.scene,
           lighting: project.lighting,
@@ -52,6 +57,7 @@ async function readProject(page: Page): Promise<{ puppets: StoredPuppet[]; scene
             processedSize: puppet.processedBlob.size,
           })),
         })
+        database.close()
       }
     }
   }))
@@ -159,6 +165,8 @@ test('desktop performance controls, independent dragging, undo, and recovery', a
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '傳統皮影戲', exact: true })).toBeVisible()
   await expect(page.getByRole('listitem')).toHaveCount(3)
+  await expect(page.locator('.stage-status')).toHaveCount(0)
+  await expect(page.locator('.save-status')).toHaveText('作品已存在這台電腦')
   await page.screenshot({ path: 'artifacts/e2e-desktop.png', fullPage: true })
 
   const canvas = page.locator('canvas.theatre-canvas')
@@ -188,11 +196,19 @@ test('desktop performance controls, independent dragging, undo, and recovery', a
     return [puppet.rotation, puppet.flipX]
   }).toEqual([10, true])
 
-  const beforeJump = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
+  const canvasRegion = (x: number, y: number, width: number, height: number) => canvas.evaluate((node: HTMLCanvasElement, region) => {
+    const copy = document.createElement('canvas')
+    copy.width = region.width
+    copy.height = region.height
+    copy.getContext('2d')!.drawImage(node, region.x, region.y, region.width, region.height, 0, 0, region.width, region.height)
+    return copy.toDataURL()
+  }, { x, y, width, height })
+  const dragonBefore = await canvasRegion(220, 180, 360, 460)
+  const rabbitBefore = await canvasRegion(620, 260, 270, 370)
   await page.locator('.quick-actions').getByRole('button', { name: '跳一下' }).click()
   await page.waitForTimeout(180)
-  const duringJump = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
-  expect(duringJump).not.toBe(beforeJump)
+  expect(await canvasRegion(220, 180, 360, 460)).not.toBe(dragonBefore)
+  expect(await canvasRegion(620, 260, 270, 370)).toBe(rabbitBefore)
 
   await page.getByRole('button', { name: '奇想世界', exact: true }).click()
   await expect(page.getByRole('heading', { name: '月夜山林', exact: true })).toBeVisible()
@@ -257,7 +273,7 @@ test('photo import, imperfect cleanup, brush repair, original preservation, and 
   await page.locator('.editor-toolbar input[type=range]').focus()
   await page.keyboard.press('End')
   await page.getByRole('button', { name: '重新去背' }).click()
-  await page.getByRole('textbox', { name: '角色名字' }).fill('孩子的恐龍')
+  await page.getByRole('dialog').getByRole('textbox', { name: '角色名字' }).fill('孩子的恐龍')
   await page.getByRole('button', { name: '放上舞台' }).click()
   await expect(page.getByRole('button', { name: /孩子的恐龍 第/ })).toBeVisible()
   await expect(page.getByRole('listitem')).toHaveCount(4)
@@ -327,6 +343,15 @@ test('presentation keeps performance controls and exits cleanly', async ({ page 
   await expect(page.locator('.presentation-mode')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.locator('.app-shell')).toBeVisible()
+
+  await page.locator('.quick-actions').getByRole('button', { name: '跳一下' }).click()
+  await page.waitForTimeout(900)
+  await page.getByRole('button', { name: '開始演出' }).click()
+  const presentationCanvas = page.locator('canvas.theatre-canvas')
+  await expect(presentationCanvas).toBeVisible()
+  const settled = await presentationCanvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
+  await page.waitForTimeout(180)
+  expect(await presentationCanvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())).toBe(settled)
 })
 
 test.describe('mobile', () => {
@@ -360,27 +385,58 @@ test.describe('mobile', () => {
   })
 })
 
-test('production app reloads and performs from cache without network', async ({ page, context }) => {
-  await page.goto('http://127.0.0.1:4173')
-  await expect(page.getByRole('listitem')).toHaveCount(3)
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready
-    if (!navigator.serviceWorker.controller) {
-      await new Promise<void>((resolve) => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }))
+test('production app performs with external internet blocked and local server available', async ({ page, context }) => {
+  const requests: string[] = []
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url())
+    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.protocol === 'data:' || url.protocol === 'blob:') {
+      requests.push(route.request().url())
+      await route.continue()
+    } else {
+      await route.abort('internetdisconnected')
     }
   })
-  await page.reload()
-  await expect(page.getByRole('heading', { name: '傳統皮影戲', exact: true })).toBeVisible()
-  const requests: string[] = []
-  page.on('request', (request) => requests.push(request.url()))
-  await context.setOffline(true)
-  await page.reload()
-  await expect(page.getByRole('heading', { name: '傳統皮影戲', exact: true })).toBeVisible()
+  await page.goto('http://127.0.0.1:4173')
   await expect(page.getByRole('listitem')).toHaveCount(3)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '傳統皮影戲', exact: true })).toBeVisible()
+  await expect(page.locator('.stage-status')).toHaveCount(0)
   await page.locator('.quick-actions').getByRole('button', { name: '跳一下' }).click()
   await page.getByRole('button', { name: '奇想世界', exact: true }).click()
   await expect(page.getByRole('heading', { name: '月夜山林', exact: true })).toBeVisible()
   expect(requests.filter((url) => /^https?:/.test(url)).every((url) => url.startsWith('http://127.0.0.1:4173'))).toBe(true)
   await page.screenshot({ path: 'artifacts/e2e-offline.png', fullPage: true })
-  await context.setOffline(false)
+})
+
+test('production startup removes only legacy ShadowPlay workers and caches', async ({ page }) => {
+  await page.addInitScript(() => {
+    const removed: boolean[] = []
+    const registrations = [
+      { active: { scriptURL: `${location.origin}/sw.js` }, unregister: async () => { removed.push(true); return true } },
+      { active: { scriptURL: `${location.origin}/other-worker.js` }, unregister: async () => { removed.push(false); return true } },
+    ]
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistrations: async () => registrations } })
+    ;(window as unknown as { legacyCleanup: boolean[] }).legacyCleanup = removed
+  })
+  await page.goto('http://127.0.0.1:4173')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  await page.evaluate(async () => {
+    await caches.open('shadowplay-v1')
+    await caches.open('unrelated-site-v1')
+  })
+  await page.reload()
+  await expect.poll(() => page.evaluate(async () => ({
+    removed: (window as unknown as { legacyCleanup: boolean[] }).legacyCleanup,
+    shadowplayCache: await caches.has('shadowplay-v1'),
+    unrelatedCache: await caches.has('unrelated-site-v1'),
+    projectRecord: await new Promise<boolean>((resolve) => {
+      const request = indexedDB.open('shadowplay-theatre', 1)
+      request.onsuccess = () => {
+        const get = request.result.transaction('projects').objectStore('projects').get('current')
+        get.onsuccess = () => resolve(Boolean(get.result))
+        get.onerror = () => resolve(false)
+      }
+      request.onerror = () => resolve(false)
+    }),
+  }))).toEqual({ removed: [true], shadowplayCache: false, unrelatedCache: true, projectRecord: true })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Puppet } from '../types'
-import { hitTestPuppet, initialPosition, movePuppet, puppetBounds, SCREEN } from './stageMath'
+import { fitScale, hitTestPuppet, initialPosition, movePuppet, puppetBounds, SCREEN } from './stageMath'
 
 const image = { naturalWidth: 200, naturalHeight: 400 } as HTMLImageElement
 const puppet: Puppet = {
@@ -37,6 +37,17 @@ describe('stage geometry', () => {
     const position = movePuppet(puppet, image, -500, 2000)
     expect(position.x).toBe(SCREEN.x + 77.5)
     expect(position.y).toBe(SCREEN.y + SCREEN.height - 155)
+  })
+
+  it('uses rotated bounds when constraining movement', () => {
+    const position = movePuppet({ ...puppet, rotation: 90 }, image, -500, 2000)
+    expect(position.x).toBe(SCREEN.x + 155)
+    expect(position.y).toBe(SCREEN.y + SCREEN.height - 77.5)
+  })
+
+  it('fits wide artwork without allowing an unusably tiny scale', () => {
+    const wide = { naturalWidth: 4000, naturalHeight: 100 } as HTMLImageElement
+    expect(fitScale(wide)).toBe(0.25)
   })
 
   it('spreads initial puppets across repeatable stage positions', () => {

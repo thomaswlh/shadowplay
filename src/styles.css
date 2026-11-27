@@ -324,6 +324,10 @@ button { border: 0; }
 .brush-cursor { position: absolute; transform: translate(-50%, -50%); border: 2px solid #1b120d; border-radius: 50%; box-shadow: 0 0 0 1px #fff7e5 inset; pointer-events: none; }
 .brush-cursor--restore { border-color: #fff7e5; box-shadow: 0 0 0 1px #1b120d inset; }
 .original-label { position: absolute; top: 12px; left: 12px; padding: 7px 10px; color: #fff3dc; background: #211812; border: 1px solid #b18a58; border-radius: 3px; font-size: 13px; line-height: 1.3; }
+.editor-selection { position: absolute; pointer-events: none; border: 2px solid #fff2c9; box-shadow: 0 0 0 9999px rgba(20, 12, 8, 0.38); }
+.editor-selection--mask { border-color: #ff9d84; box-shadow: 0 0 0 9999px rgba(96, 24, 16, 0.28); }
+.projection-preview { display: block; width: min(100%, 960px); height: auto; margin: 0 auto; border: 1px solid #9b7a50; border-radius: 4px; }
+.editor-toolbar .button.is-active { color: #281b10; background: var(--brass); border-color: #e5c58d; }
 .brush-size { margin-right: auto; }
 .editor-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .editor-footer .message { grid-column: 1 / -1; }

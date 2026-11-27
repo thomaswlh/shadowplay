@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId } from '../types'
 import { SCENES } from '../types'
+import { fitScale } from '../lib/stageMath'
 
 interface ControlPanelProps {
   puppets: Puppet[]
@@ -89,7 +90,7 @@ export function ControlPanel(props: ControlPanelProps) {
             </label>
             <label className="range-field">
               <span>大小</span>
-              <input type="range" min="0.35" max="1.8" step="0.05" value={selected.scale} onChange={(event) => onScale(Number(event.target.value))} />
+              <input type="range" min="0.25" max={selected && assets[selected.id] ? Math.max(selected.scale, fitScale(assets[selected.id].image)) : 1.55} step="0.01" value={selected.scale} onChange={(event) => onScale(Number(event.target.value))} />
               <output>{Math.round(selected.scale * 100)}%</output>
             </label>
             <div className="button-grid">

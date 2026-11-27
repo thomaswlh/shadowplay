@@ -1,5 +1,5 @@
 export type SceneId = 'traditional' | 'moonlight' | 'storybook'
-export type BackgroundMode = 'auto' | 'light' | 'dark'
+export type BackgroundMode = 'auto' | 'light' | 'dark' | 'sample'
 export type PuppetAction = 'jump' | 'wiggle'
 
 export interface LightingSettings {

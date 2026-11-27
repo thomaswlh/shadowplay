@@ -11,24 +11,24 @@ export function usePuppetAssets(puppets: Puppet[]) {
   const [assets, setAssets] = useState<Record<string, PuppetAsset>>({})
   const [error, setError] = useState('')
   const cache = useRef(new Map<string, CachedAsset>())
-  const assetKey = puppets.map((puppet) => puppet.id).join('|')
 
   useEffect(() => {
     let cancelled = false
 
     const sync = async () => {
-      try {
-        const activeIds = new Set(puppets.map((puppet) => puppet.id))
-        for (const [id, cached] of cache.current) {
-          if (!activeIds.has(id)) {
-            URL.revokeObjectURL(cached.asset.url)
-            cache.current.delete(id)
-          }
+      const activeIds = new Set(puppets.map((puppet) => puppet.id))
+      for (const [id, cached] of cache.current) {
+        if (!activeIds.has(id)) {
+          URL.revokeObjectURL(cached.asset.url)
+          cache.current.delete(id)
         }
+      }
 
-        for (const puppet of puppets) {
-          const cached = cache.current.get(puppet.id)
-          if (cached?.blob === puppet.processedBlob) continue
+      const failures: string[] = []
+      for (const puppet of puppets) {
+        const cached = cache.current.get(puppet.id)
+        if (cached?.blob === puppet.processedBlob) continue
+        try {
           const image = await loadImage(puppet.processedBlob)
           if (cancelled) return
           if (cached) URL.revokeObjectURL(cached.asset.url)
@@ -36,20 +36,23 @@ export function usePuppetAssets(puppets: Puppet[]) {
             blob: puppet.processedBlob,
             asset: { url: URL.createObjectURL(puppet.processedBlob), image, silhouette: makeSilhouette(image) },
           })
+        } catch {
+          if (cancelled) return
+          if (cached) URL.revokeObjectURL(cached.asset.url)
+          cache.current.delete(puppet.id)
+          failures.push(puppet.name)
         }
+      }
 
-        if (!cancelled) {
-          setAssets(Object.fromEntries(Array.from(cache.current, ([id, cached]) => [id, cached.asset])))
-          setError('')
-        }
-      } catch (reason) {
-        if (!cancelled) setError(reason instanceof Error ? reason.message : '角色圖片載入失敗。')
+      if (!cancelled) {
+        setAssets(Object.fromEntries(Array.from(cache.current, ([id, cached]) => [id, cached.asset])))
+        setError(failures.length > 0 ? `這些角色的圖片無法讀取：${failures.join('、')}。其他角色仍可演出。` : '')
       }
     }
 
     void sync()
     return () => { cancelled = true }
-  }, [assetKey])
+  }, [puppets])
 
   useEffect(() => () => {
     for (const cached of cache.current.values()) URL.revokeObjectURL(cached.asset.url)

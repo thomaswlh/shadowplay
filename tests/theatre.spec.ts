@@ -246,6 +246,8 @@ test('photo import, imperfect cleanup, brush repair, original preservation, and 
 
   await page.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') })
   await expect(page.getByRole('alert')).toContainText('請選擇 25 MB 以下')
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not a png') })
+  await expect(page.getByRole('alert')).toContainText('圖片內容與格式不符')
 
   const photo = await makePuppetPhoto(page)
   await page.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: '孩子的恐龍.png', mimeType: 'image/png', buffer: photo })
@@ -330,6 +332,46 @@ test('photo import, imperfect cleanup, brush repair, original preservation, and 
   await expect(page.getByRole('listitem')).toHaveCount(4)
 })
 
+test('import crop, broad mask, sampled background, and projection preview are reversible', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  await page.getByRole('button', { name: '加入作品', exact: true }).click()
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: await makePuppetPhoto(page) })
+  const editor = page.locator('canvas.editor-canvas')
+  await expect(editor).toBeVisible()
+  await expect.poll(() => editor.evaluate((node: HTMLCanvasElement) => node.width)).toBe(720)
+  const initial = await editor.evaluate((node: HTMLCanvasElement) => node.toDataURL())
+  const box = await editor.boundingBox()
+  const point = (x: number, y: number): [number, number] => [box!.x + box!.width * x, box!.y + box!.height * y]
+
+  await page.getByRole('button', { name: '裁切', exact: true }).click()
+  await page.mouse.move(...point(0.1, 0.1))
+  await page.mouse.down()
+  await page.mouse.move(...point(0.9, 0.9), { steps: 8 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: '套用裁切' }).click()
+  await expect.poll(() => editor.evaluate((node: HTMLCanvasElement) => node.width)).toBe(576)
+  await page.getByRole('button', { name: '復原一筆' }).click()
+  await expect.poll(() => editor.evaluate((node: HTMLCanvasElement) => node.width)).toBe(720)
+  await expect.poll(() => editor.evaluate((node: HTMLCanvasElement) => node.toDataURL())).toBe(initial)
+
+  await page.getByRole('button', { name: '框選移除', exact: true }).click()
+  await page.mouse.move(...point(0.42, 0.35))
+  await page.mouse.down()
+  await page.mouse.move(...point(0.62, 0.62), { steps: 8 })
+  await page.mouse.up()
+  await expect.poll(() => editor.evaluate((node: HTMLCanvasElement) => node.toDataURL())).not.toBe(initial)
+  await page.getByRole('button', { name: '復原一筆' }).click()
+  await expect.poll(() => editor.evaluate((node: HTMLCanvasElement) => node.toDataURL())).toBe(initial)
+
+  await page.getByRole('button', { name: '點背景取色', exact: true }).click()
+  await page.mouse.click(...point(0.03, 0.03))
+  await expect(page.getByRole('button', { name: '背景已取色' })).toBeVisible()
+  await page.getByRole('button', { name: '舞台預覽' }).click()
+  await expect(page.locator('canvas.projection-preview')).toBeVisible()
+  await page.screenshot({ path: 'artifacts/e2e-import-tools.png', fullPage: true })
+})
+
 test('presentation keeps performance controls and exits cleanly', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('listitem')).toHaveCount(3)
@@ -394,6 +436,35 @@ test.describe('mobile', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
+})
+
+test('one unreadable puppet does not block the remaining cast', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  await expect(page.locator('.stage-status')).toHaveCount(0)
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('shadowplay-theatre', 1)
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      const database = request.result
+      const transaction = database.transaction('projects', 'readwrite')
+      const store = transaction.objectStore('projects')
+      const get = store.get('current')
+      get.onerror = () => reject(get.error)
+      get.onsuccess = () => {
+        get.result.puppets[0].processedBlob = new Blob(['broken image'], { type: 'image/png' })
+        store.put(get.result, 'current')
+      }
+      transaction.oncomplete = () => { database.close(); resolve() }
+      transaction.onerror = () => reject(transaction.error)
+    }
+  }))
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('其他角色仍可演出')
+  await expect(page.locator('.puppet-select img')).toHaveCount(2)
+  await expect(page.locator('.stage-status')).toHaveCount(0)
+  await page.getByRole('listitem').nth(1).locator('.puppet-select').click()
+  await expect(page.locator('.selected-caption strong')).toHaveText('月兔（示範）')
 })
 
 test('portable project backup restores artwork and stage settings', async ({ page }) => {

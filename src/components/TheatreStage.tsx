@@ -12,6 +12,7 @@ export interface ActionRequest {
 interface TheatreStageProps {
   puppets: Puppet[]
   assets: Record<string, PuppetAsset>
+  assetError: string
   selectedId: string | null
   scene: SceneId
   lighting: LightingSettings
@@ -29,6 +30,7 @@ interface TheatreStageProps {
 
 interface DragState {
   id: string
+  pointerId: number
   offsetX: number
   offsetY: number
 }
@@ -36,6 +38,7 @@ interface DragState {
 export function TheatreStage({
   puppets,
   assets,
+  assetError,
   selectedId,
   scene,
   lighting,
@@ -106,7 +109,7 @@ export function TheatreStage({
   }
 
   const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (!interactive || event.button !== 0) return
+    if (!interactive || event.button !== 0 || drag.current) return
     const point = stagePoint(event)
     const hit = [...puppets].reverse().find((puppet) => {
       const asset = assets[puppet.id]
@@ -118,12 +121,12 @@ export function TheatreStage({
     event.currentTarget.setPointerCapture(event.pointerId)
     onSelect(hit.id)
     onDragStart()
-    drag.current = { id: hit.id, offsetX: point.x - hit.x, offsetY: point.y - hit.y }
+    drag.current = { id: hit.id, pointerId: event.pointerId, offsetX: point.x - hit.x, offsetY: point.y - hit.y }
     setDragging(true)
   }
 
   const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (!drag.current) return
+    if (!drag.current || drag.current.pointerId !== event.pointerId) return
     const point = stagePoint(event)
     const puppet = puppets.find((item) => item.id === drag.current?.id)
     const asset = puppet ? assets[puppet.id] : null
@@ -132,8 +135,8 @@ export function TheatreStage({
     onMove(puppet.id, position.x, position.y)
   }
 
-  const stopDragging = () => {
-    if (!drag.current) return
+  const stopDragging = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (!drag.current || drag.current.pointerId !== event.pointerId) return
     drag.current = null
     setDragging(false)
     onDragEnd()
@@ -185,10 +188,11 @@ export function TheatreStage({
         onPointerMove={handlePointerMove}
         onPointerUp={stopDragging}
         onPointerCancel={stopDragging}
+        onLostPointerCapture={stopDragging}
         onKeyDown={handleKeyDown}
         onContextMenu={(event) => event.preventDefault()}
       />
-      {loadedCount < puppets.length && <div className="stage-status" role="status">正在點亮戲台上的角色…</div>}
+      {!assetError && loadedCount < puppets.length && <div className="stage-status" role="status">正在點亮戲台上的角色…</div>}
       {puppets.length === 0 && (
         <div className="stage-empty" role="status">
           <strong>戲台還是空的</strong>

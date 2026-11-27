@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { isValidImageFile, removeConnectedBackground } from './imageProcessing'
+import { isValidImageFile, readImageDimensions, removeConnectedBackground } from './imageProcessing'
 
 class TestImageData {
   constructor(public data: Uint8ClampedArray, public width: number, public height: number) {}
@@ -69,9 +69,62 @@ describe('isValidImageFile', () => {
     expect(isValidImageFile(new File(['image'], 'puppet.jpg', { type: 'image/jpeg' }))).toBe(true)
   })
 
-  it('rejects empty, non-image, and oversized files', () => {
+  it('rejects empty, unsupported, and oversized files', () => {
     expect(isValidImageFile(new File([], 'empty.png', { type: 'image/png' }))).toBe(false)
     expect(isValidImageFile(new File(['text'], 'notes.txt', { type: 'text/plain' }))).toBe(false)
+    expect(isValidImageFile(new File(['gif'], 'image.gif', { type: 'image/gif' }))).toBe(false)
     expect(isValidImageFile(new File([new Uint8Array(25 * 1024 * 1024 + 1)], 'huge.png', { type: 'image/png' }))).toBe(false)
+  })
+})
+
+function pngHeader(width: number, height: number): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(24)
+  bytes.set([137, 80, 78, 71, 13, 10, 26, 10])
+  const view = new DataView(bytes.buffer)
+  view.setUint32(16, width)
+  view.setUint32(20, height)
+  return bytes
+}
+
+function jpegHeader(width: number, height: number): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(21)
+  bytes.set([255, 216, 255, 192])
+  const view = new DataView(bytes.buffer)
+  view.setUint16(4, 17)
+  view.setUint16(7, height)
+  view.setUint16(9, width)
+  return bytes
+}
+
+function webpHeader(width: number, height: number): Uint8Array<ArrayBuffer> {
+  const bytes = new Uint8Array(30)
+  bytes.set([82, 73, 70, 70])
+  bytes.set([87, 69, 66, 80], 8)
+  bytes.set([86, 80, 56, 88], 12)
+  bytes[24] = width - 1
+  bytes[25] = (width - 1) >>> 8
+  bytes[26] = (width - 1) >>> 16
+  bytes[27] = height - 1
+  bytes[28] = (height - 1) >>> 8
+  bytes[29] = (height - 1) >>> 16
+  return bytes
+}
+
+describe('readImageDimensions', () => {
+  it('reads PNG dimensions before decode', async () => {
+    const file = new File([pngHeader(1200, 800)], 'photo.png', { type: 'image/png' })
+    await expect(readImageDimensions(file)).resolves.toEqual({ width: 1200, height: 800 })
+  })
+
+  it('reads JPEG and WebP dimensions before decode', async () => {
+    await expect(readImageDimensions(new File([jpegHeader(4032, 3024)], 'photo.jpg', { type: 'image/jpeg' }))).resolves.toEqual({ width: 4032, height: 3024 })
+    await expect(readImageDimensions(new File([webpHeader(1920, 1080)], 'photo.webp', { type: 'image/webp' }))).resolves.toEqual({ width: 1920, height: 1080 })
+  })
+
+  it('rejects mismatched signatures and excessive pixel counts', async () => {
+    const fake = new File([pngHeader(1200, 800)], 'fake.jpg', { type: 'image/jpeg' })
+    await expect(readImageDimensions(fake)).rejects.toThrow('內容與格式不符')
+    const huge = new File([pngHeader(7000, 6000)], 'huge.png', { type: 'image/png' })
+    await expect(readImageDimensions(huge)).rejects.toThrow('40 MP')
   })
 })

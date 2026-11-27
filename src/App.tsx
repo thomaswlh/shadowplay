@@ -3,7 +3,7 @@ import type { LightingSettings, Puppet, PuppetAction, SceneId, TheatreProject } 
 import { DEFAULT_LIGHTING, SCENES } from './types'
 import { loadProject, saveProject, saveProjectState } from './lib/storage'
 import { createExamplePuppets } from './lib/examples'
-import { clamp, initialPosition, movePuppet, SCREEN } from './lib/stageMath'
+import { clamp, fitScale, initialPosition, movePuppet } from './lib/stageMath'
 import { canvasToBlob, downloadBlob, loadImage } from './lib/imageProcessing'
 import { createProjectBackup, readProjectBackup } from './lib/projectBackup'
 import { usePuppetAssets } from './hooks/usePuppetAssets'
@@ -15,14 +15,10 @@ import { TheatreStage, type ActionRequest } from './components/TheatreStage'
 
 type Dialog = 'import' | 'help' | 'delete' | 'reset' | 'restore' | null
 type SaveStatus = 'saved' | 'saving' | 'error'
+const EMPTY_PUPPETS: Puppet[] = []
 
 function snapshot(project: TheatreProject): TheatreProject {
   return { ...project, puppets: project.puppets.map((puppet) => ({ ...puppet })), lighting: { ...project.lighting } }
-}
-
-function fitScale(image: HTMLImageElement): number {
-  const aspect = image.naturalWidth / image.naturalHeight
-  return Math.min(1, 1.55, (SCREEN.width - 50) / (310 * aspect))
 }
 
 export default function App() {
@@ -42,7 +38,7 @@ export default function App() {
   const [presentation, setPresentation] = useState(false)
   const [presentationControls, setPresentationControls] = useState(true)
   const [lastCreativeScene, setLastCreativeScene] = useState<SceneId>('moonlight')
-  const { assets, error: assetError } = usePuppetAssets(project?.puppets ?? [])
+  const { assets, error: assetError } = usePuppetAssets(project?.puppets ?? EMPTY_PUPPETS)
 
   const applyProject = useCallback((next: TheatreProject) => {
     projectRef.current = next
@@ -200,7 +196,7 @@ export default function App() {
       ...state,
       puppets: state.puppets.map((puppet) => {
         if (puppet.id !== id) return puppet
-        const scale = clamp(changes.scale ?? puppet.scale, 0.25, fitScale(asset.image))
+        const scale = clamp(changes.scale ?? puppet.scale, 0.25, Math.max(puppet.scale, fitScale(asset.image)))
         const next = { ...puppet, ...changes, scale }
         const position = movePuppet(next, asset.image, next.x, next.y)
         return { ...next, ...position }
@@ -402,6 +398,7 @@ export default function App() {
         <TheatreStage
           puppets={project.puppets}
           assets={assets}
+          assetError={assetError}
           selectedId={project.selectedId}
           scene={project.scene}
           lighting={project.lighting}
@@ -433,6 +430,7 @@ export default function App() {
           </div>
         )}
         <p className="presentation-hint">直接拖動角色表演 · Esc 離開</p>
+        {assetError && <p className="presentation-hint" role="alert">{assetError}</p>}
         {toast && <div className="toast" role="status">{toast}</div>}
       </main>
     )
@@ -501,6 +499,7 @@ export default function App() {
           <TheatreStage
             puppets={project.puppets}
             assets={assets}
+            assetError={assetError}
             selectedId={project.selectedId}
             scene={project.scene}
             lighting={project.lighting}

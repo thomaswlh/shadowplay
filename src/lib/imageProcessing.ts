@@ -2,14 +2,76 @@ import type { BackgroundMode } from '../types'
 
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024
 export const MAX_IMAGE_EDGE = 1600
+export const MAX_DECODED_PIXELS = 40_000_000
 
 export interface BackgroundOptions {
   mode: BackgroundMode
   tolerance: number
+  backgroundColor?: [number, number, number]
 }
 
 export function isValidImageFile(file: File): boolean {
-  return file.type.startsWith('image/') && file.size > 0 && file.size <= MAX_IMPORT_BYTES
+  return ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size > 0 && file.size <= MAX_IMPORT_BYTES
+}
+
+function matchesSignature(bytes: Uint8Array, signature: number[]): boolean {
+  return signature.every((value, index) => bytes[index] === value)
+}
+
+function readPngSize(bytes: Uint8Array): [number, number] | null {
+  if (!matchesSignature(bytes, [137, 80, 78, 71, 13, 10, 26, 10]) || bytes.length < 24) return null
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  return [view.getUint32(16), view.getUint32(20)]
+}
+
+function readWebPSize(bytes: Uint8Array): [number, number] | null {
+  if (bytes.length < 30 || !matchesSignature(bytes, [82, 73, 70, 70]) || String.fromCharCode(...bytes.subarray(8, 12)) !== 'WEBP') return null
+  const chunk = String.fromCharCode(...bytes.subarray(12, 16))
+  if (chunk === 'VP8X') return [1 + bytes[24] + (bytes[25] << 8) + (bytes[26] << 16), 1 + bytes[27] + (bytes[28] << 8) + (bytes[29] << 16)]
+  if (chunk === 'VP8L') {
+    const bits = bytes[21] + (bytes[22] << 8) + (bytes[23] << 16) + (bytes[24] << 24)
+    return [1 + (bits & 0x3fff), 1 + ((bits >>> 14) & 0x3fff)]
+  }
+  if (chunk === 'VP8 ' && matchesSignature(bytes.subarray(23, 26), [157, 1, 42])) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    return [view.getUint16(26, true) & 0x3fff, view.getUint16(28, true) & 0x3fff]
+  }
+  return null
+}
+
+function readJpegSize(bytes: Uint8Array): [number, number] | null {
+  if (!matchesSignature(bytes, [255, 216, 255])) return null
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let offset = 2
+  while (offset + 4 < bytes.length) {
+    if (bytes[offset] !== 255) {
+      offset += 1
+      continue
+    }
+    while (bytes[offset] === 255) offset += 1
+    const marker = bytes[offset]
+    offset += 1
+    if (marker === 216 || marker === 217 || marker === 1 || (marker >= 208 && marker <= 215)) continue
+    if (offset + 2 > bytes.length) return null
+    const length = view.getUint16(offset)
+    if (length < 2 || offset + length > bytes.length) return null
+    if ([192, 193, 194, 195, 197, 198, 199, 201, 202, 203, 205, 206, 207].includes(marker) && length >= 7) {
+      return [view.getUint16(offset + 5), view.getUint16(offset + 3)]
+    }
+    offset += length
+  }
+  return null
+}
+
+export async function readImageDimensions(file: File): Promise<{ width: number; height: number }> {
+  const bytes = new Uint8Array(await file.slice(0, Math.min(file.size, 512 * 1024)).arrayBuffer())
+  let size: [number, number] | null = null
+  if (file.type === 'image/png') size = readPngSize(bytes)
+  else if (file.type === 'image/webp') size = readWebPSize(bytes)
+  else if (file.type === 'image/jpeg') size = readJpegSize(bytes)
+  if (!size || size[0] < 1 || size[1] < 1) throw new Error('圖片內容與格式不符，請選擇 JPG、PNG 或 WebP 原始照片。')
+  if (size[0] * size[1] > MAX_DECODED_PIXELS) throw new Error('照片超過 40 MP 處理上限，請先縮小圖片再匯入。')
+  return { width: size[0], height: size[1] }
 }
 
 export function loadImage(blob: Blob): Promise<HTMLImageElement> {
@@ -33,22 +95,28 @@ export async function decodeImport(file: File): Promise<HTMLCanvasElement> {
     throw new Error('請選擇 25 MB 以下的 JPG、PNG 或 WebP 圖片。')
   }
 
+  const { width, height } = await readImageDimensions(file)
+  const ratio = Math.min(1, MAX_IMAGE_EDGE / Math.max(width, height))
+  const targetWidth = Math.max(1, Math.round(width * ratio))
+  const targetHeight = Math.max(1, Math.round(height * ratio))
   let bitmap: ImageBitmap
   try {
-    bitmap = await createImageBitmap(file)
+    bitmap = await createImageBitmap(file, { resizeWidth: targetWidth, resizeHeight: targetHeight, resizeQuality: 'high' })
   } catch {
     throw new Error('圖片格式無法讀取，請用手機相簿中的原始照片再試一次。')
   }
 
-  const ratio = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(bitmap.width * ratio))
-  canvas.height = Math.max(1, Math.round(bitmap.height * ratio))
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) throw new Error('這個瀏覽器無法處理圖片。')
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  bitmap.close()
-  return canvas
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = targetWidth
+    canvas.height = targetHeight
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    if (!context) throw new Error('這個瀏覽器無法處理圖片。')
+    context.drawImage(bitmap, 0, 0, targetWidth, targetHeight)
+    return canvas
+  } finally {
+    bitmap.close()
+  }
 }
 
 export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
@@ -102,7 +170,7 @@ export function removeConnectedBackground(imageData: ImageData, options: Backgro
   const { width, height } = imageData
   const source = imageData.data
   const output = new Uint8ClampedArray(source)
-  const background = cornerColor(source, width, height)
+  const background = options.backgroundColor ?? cornerColor(source, width, height)
   const modeFactor = options.mode === 'light' ? 0.85 : options.mode === 'dark' ? 1.1 : 1
   const softLimit = options.tolerance * modeFactor * 1.6
   const solidLimit = softLimit * 0.45

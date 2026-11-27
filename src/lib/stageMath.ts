@@ -25,6 +25,11 @@ export function puppetBounds(puppet: Puppet, image: HTMLImageElement) {
   return { width, height }
 }
 
+export function fitScale(image: HTMLImageElement): number {
+  const aspect = image.naturalWidth / image.naturalHeight
+  return Math.max(0.25, Math.min(1.55, (SCREEN.width - 50) / (310 * aspect)))
+}
+
 export function hitTestPuppet(point: { x: number; y: number }, puppet: Puppet, image: HTMLImageElement): boolean {
   if (!puppet.visible) return false
   const angle = (-puppet.rotation * Math.PI) / 180
@@ -38,8 +43,11 @@ export function hitTestPuppet(point: { x: number; y: number }, puppet: Puppet, i
 
 export function movePuppet(puppet: Puppet, image: HTMLImageElement, x: number, y: number): Pick<Puppet, 'x' | 'y'> {
   const { width, height } = puppetBounds(puppet, image)
-  const halfWidth = Math.min(width / 2, SCREEN.width / 2)
-  const halfHeight = Math.min(height / 2, SCREEN.height / 2)
+  const angle = puppet.rotation * Math.PI / 180
+  const rotatedWidth = Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle))
+  const rotatedHeight = Math.abs(width * Math.sin(angle)) + Math.abs(height * Math.cos(angle))
+  const halfWidth = Math.min(rotatedWidth / 2, SCREEN.width / 2)
+  const halfHeight = Math.min(rotatedHeight / 2, SCREEN.height / 2)
   return {
     x: clamp(x, SCREEN.x + halfWidth, SCREEN.x + SCREEN.width - halfWidth),
     y: clamp(y, SCREEN.y + halfHeight, SCREEN.y + SCREEN.height - halfHeight),

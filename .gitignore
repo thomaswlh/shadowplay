@@ -14,3 +14,5 @@ docs/audits/evidence/**/*.png
 !docs/audits/evidence/12-photo-auto-metrics.png
 !docs/audits/evidence/14-storage-failure.png
 !docs/audits/evidence/16-transient-open-failure.png
+!docs/audits/evidence/phase-2-rehearsal-stage.png
+!docs/audits/evidence/phase-2-rehearsal-import.png

@@ -1,0 +1,74 @@
+v22.23.3
+10.9.9
+Google Chrome 157.0.8103.79
+
+> shadowplay@0.2.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 29 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.68 kB │ gzip:  0.43 kB
+dist/assets/index-k3Kq35mt.css   20.09 kB │ gzip:  5.11 kB
+dist/assets/index-Dvb2hjID.js   281.76 kB │ gzip: 88.58 kB
+
+✓ built in 123ms
+
+> shadowplay@0.2.0 test
+> vitest run src
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/Users/thomaswu/Workspace/shadowplay[39m
+
+ [32m✓[39m src/lib/storage.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/stageMath.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/projectBackup.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/imageProcessing.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m20 passed[39m[22m[90m (20)[39m
+[2m   Start at [22m 15:20:20
+[2m   Duration [22m 146ms[2m (import 36%, tests 27%, transform 23%, worker 13%)[22m
+
+
+> shadowplay@0.2.0 test:e2e
+> playwright test
+
+
+Running 9 tests using 1 worker
+
+  ✓  1 tests/theatre.spec.ts:165:1 › desktop performance controls, independent dragging, undo, and recovery (1.8s)
+  ✓  2 tests/theatre.spec.ts:241:1 › photo import, imperfect cleanup, brush repair, original preservation, and reload (2.4s)
+  ✓  3 tests/theatre.spec.ts:335:1 › import crop, broad mask, sampled background, and projection preview are reversible (1.4s)
+  ✓  4 tests/theatre.spec.ts:375:1 › presentation keeps performance controls and exits cleanly (2.1s)
+  ✓  5 tests/theatre.spec.ts:413:3 › mobile › reflows without overflow and keeps touch targets usable (751ms)
+  ✓  6 tests/theatre.spec.ts:441:1 › one unreadable puppet does not block the remaining cast (477ms)
+  ✓  7 tests/theatre.spec.ts:470:1 › portable project backup restores artwork and stage settings (1.3s)
+  ✓  8 tests/theatre.spec.ts:491:1 › production app performs with external internet blocked and local server available (728ms)
+  ✓  9 tests/theatre.spec.ts:514:1 › production startup removes only legacy ShadowPlay workers and caches (724ms)
+
+  9 passed (12.9s)
+
+Running 3 tests using 1 worker
+
+  ✓  1 tests/theatre.spec.ts:165:1 › desktop performance controls, independent dragging, undo, and recovery (1.8s)
+  ✓  2 tests/theatre.spec.ts:165:1 › desktop performance controls, independent dragging, undo, and recovery (1.7s)
+  ✓  3 tests/theatre.spec.ts:165:1 › desktop performance controls, independent dragging, undo, and recovery (2.1s)
+
+  3 passed (7.8s)
+
+> shadowplay@0.2.0 rehearse
+> node docs/audits/evidence/phase-2-rehearsal.mjs
+
+shadowplay@0.2.0 /Users/thomaswu/Workspace/shadowplay
++-- @playwright/test@1.65.1
++-- @types/react-dom@19.3.0
++-- @types/react@19.3.3
++-- @vitejs/plugin-react@6.3.0
++-- react-dom@19.3.1
++-- react@19.3.1
++-- typescript@7.0.2
++-- vite@8.4.0
+`-- vitest@5.1.2

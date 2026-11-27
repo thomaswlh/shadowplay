@@ -179,7 +179,9 @@ button { border: 0; }
 .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .button-grid .button { padding: 8px 6px; font-size: 13px; }
 .selected-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.utility-actions { display: flex; justify-content: space-between; gap: 12px; }
+.utility-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.backup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.backup-actions .button { padding-inline: 8px; font-size: 13px; }
 .restore-examples { display: block; margin: 8px auto 0; font-size: 13px; }
 .lighting-section { display: grid; gap: 18px; }
 .scene-options { display: grid; gap: 8px; }

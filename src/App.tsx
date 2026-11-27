@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LightingSettings, Puppet, PuppetAction, SceneId, TheatreProject } from './types'
 import { DEFAULT_LIGHTING, SCENES } from './types'
-import { loadProject, saveProject } from './lib/storage'
+import { loadProject, saveProject, saveProjectState } from './lib/storage'
 import { createExamplePuppets } from './lib/examples'
 import { clamp, initialPosition, movePuppet, SCREEN } from './lib/stageMath'
-import { downloadBlob, loadImage } from './lib/imageProcessing'
+import { canvasToBlob, downloadBlob, loadImage } from './lib/imageProcessing'
+import { createProjectBackup, readProjectBackup } from './lib/projectBackup'
 import { usePuppetAssets } from './hooks/usePuppetAssets'
 import { ControlPanel } from './components/ControlPanel'
 import { HelpDialog } from './components/HelpDialog'
@@ -12,7 +13,7 @@ import { ImportDialog } from './components/ImportDialog'
 import { Modal } from './components/Modal'
 import { TheatreStage, type ActionRequest } from './components/TheatreStage'
 
-type Dialog = 'import' | 'help' | 'delete' | 'reset' | null
+type Dialog = 'import' | 'help' | 'delete' | 'reset' | 'restore' | null
 type SaveStatus = 'saved' | 'saving' | 'error'
 
 function snapshot(project: TheatreProject): TheatreProject {
@@ -36,6 +37,8 @@ export default function App() {
   const toastTimer = useRef<number | null>(null)
   const [actionRequest, setActionRequest] = useState<ActionRequest | null>(null)
   const actionNonce = useRef(0)
+  const saveGeneration = useRef(0)
+  const [pendingBackup, setPendingBackup] = useState<TheatreProject | null>(null)
   const [presentation, setPresentation] = useState(false)
   const [presentationControls, setPresentationControls] = useState(true)
   const [lastCreativeScene, setLastCreativeScene] = useState<SceneId>('moonlight')
@@ -43,7 +46,17 @@ export default function App() {
 
   const applyProject = useCallback((next: TheatreProject) => {
     projectRef.current = next
+    saveProjectState(next)
     setProject(next)
+    const generation = ++saveGeneration.current
+    setSaveStatus('saving')
+    void saveProject(next)
+      .then(() => {
+        if (saveGeneration.current === generation) setSaveStatus('saved')
+      })
+      .catch(() => {
+        if (saveGeneration.current === generation) setSaveStatus('error')
+      })
   }, [])
 
   const showToast = useCallback((message: string) => {
@@ -85,13 +98,19 @@ export default function App() {
   }, [applyProject, initializeExamples])
 
   useEffect(() => {
-    if (!project) return
-    setSaveStatus('saving')
-    const timer = window.setTimeout(() => {
-      saveProject(project).then(() => setSaveStatus('saved')).catch(() => setSaveStatus('error'))
-    }, 450)
-    return () => window.clearTimeout(timer)
-  }, [project])
+    const persistLatest = () => {
+      if (projectRef.current) void saveProject(projectRef.current).catch(() => {})
+    }
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') persistLatest()
+    }
+    window.addEventListener('pagehide', persistLatest)
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      window.removeEventListener('pagehide', persistLatest)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [])
 
   useEffect(() => () => {
     if (toastTimer.current) window.clearTimeout(toastTimer.current)
@@ -275,6 +294,53 @@ export default function App() {
     }
   }
 
+  const exportProject = async () => {
+    const current = projectRef.current
+    if (!current) return
+    try {
+      const backup = await createProjectBackup(current)
+      downloadBlob(backup, `ShadowPlay-作品-${new Date().toISOString().slice(0, 10)}.json`)
+      showToast('整份作品已備份，包含原圖與去背結果')
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : '作品備份失敗。')
+    }
+  }
+
+  const restoreBackup = async (file: File) => {
+    try {
+      setPendingBackup(await readProjectBackup(file))
+      setDialog('restore')
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : '備份還原失敗。')
+    }
+  }
+
+  const confirmRestore = () => {
+    if (!pendingBackup) return
+    pushHistory()
+    applyProject(pendingBackup)
+    setPendingBackup(null)
+    setDialog(null)
+    setActionRequest(null)
+    showToast('備份已還原，可以先按「復原」回到先前舞台')
+  }
+
+  const downloadProcessed = async () => {
+    const current = projectRef.current
+    const puppet = current?.puppets.find((item) => item.id === current.selectedId)
+    if (!puppet) return
+    try {
+      const image = await loadImage(puppet.processedBlob)
+      const canvas = document.createElement('canvas')
+      canvas.width = image.naturalWidth
+      canvas.height = image.naturalHeight
+      canvas.getContext('2d')!.drawImage(image, 0, 0)
+      downloadBlob(await canvasToBlob(canvas), `${puppet.name}-去背.png`)
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : '去背 PNG 下載失敗。')
+    }
+  }
+
   const enterPresentation = () => {
     const current = projectRef.current
     const visible = current?.puppets.filter((puppet) => puppet.visible) ?? []
@@ -414,9 +480,12 @@ export default function App() {
           onDelete={() => setDialog('delete')}
           onDownloadOriginal={() => {
             if (!selected) return
-            const extension = selected.originalBlob.type === 'image/jpeg' ? 'jpg' : selected.originalBlob.type === 'image/webp' ? 'webp' : 'png'
+            const extension = selected.originalBlob.type === 'image/jpeg' ? 'jpg' : selected.originalBlob.type === 'image/webp' ? 'webp' : selected.originalBlob.type === 'image/svg+xml' ? 'svg' : 'png'
             downloadBlob(selected.originalBlob, `${selected.name}-原圖.${extension}`)
           }}
+          onDownloadProcessed={() => void downloadProcessed()}
+          onExportProject={() => void exportProject()}
+          onRestoreBackup={(file) => void restoreBackup(file)}
           onRestoreExamples={() => void restoreExamples()}
           onScene={changeScene}
           onLighting={changeLighting}
@@ -477,6 +546,14 @@ export default function App() {
           <div className="modal-footer">
             <button className="button button--secondary" type="button" onClick={closeDialog}>取消</button>
             <button className="button button--primary" type="button" onClick={resetPositions}>回到中間</button>
+          </div>
+        </Modal>
+      )}
+      {dialog === 'restore' && (
+        <Modal title="用這份備份取代現在舞台？" description={`備份中有 ${pendingBackup?.puppets.length ?? 0} 個角色。目前舞台會被取代，還原後仍可按「復原」回到這裡。`} onClose={closeDialog}>
+          <div className="modal-footer">
+            <button className="button button--secondary" type="button" onClick={closeDialog}>取消</button>
+            <button className="button button--primary" type="button" onClick={confirmRestore}>還原這份備份</button>
           </div>
         </Modal>
       )}

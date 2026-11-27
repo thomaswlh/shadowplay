@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test as base, type Page } from '@playwright/test'
 
 const test = base.extend<{ consoleErrors: string[] }>({
@@ -188,6 +189,9 @@ test('desktop performance controls, independent dragging, undo, and recovery', a
 
   await canvas.focus()
   await page.keyboard.press('ArrowRight')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '傳統皮影戲', exact: true })).toBeVisible()
+  await expect(page.locator('.stage-status')).toHaveCount(0)
   await expect.poll(async () => (await readProject(page)).puppets[0].x).toBe(422)
   await page.getByRole('button', { name: '向右轉', exact: true }).click()
   await page.getByRole('button', { name: '翻面', exact: true }).click()
@@ -240,11 +244,11 @@ test('photo import, imperfect cleanup, brush repair, original preservation, and 
   await page.getByRole('button', { name: '加入作品', exact: true }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
 
-  await page.locator('input[type=file]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') })
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') })
   await expect(page.getByRole('alert')).toContainText('請選擇 25 MB 以下')
 
   const photo = await makePuppetPhoto(page)
-  await page.locator('input[type=file]').setInputFiles({ name: '孩子的恐龍.png', mimeType: 'image/png', buffer: photo })
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: '孩子的恐龍.png', mimeType: 'image/png', buffer: photo })
   await expect(page.getByRole('heading', { name: '修整你的皮影' })).toBeVisible()
   const editor = page.locator('canvas.editor-canvas')
   await expect(editor).toBeVisible()
@@ -312,6 +316,13 @@ test('photo import, imperfect cleanup, brush repair, original preservation, and 
   })
   expect(mask.cornerAlpha).toBe(0)
   expect(mask.visible).toBeGreaterThan(1000)
+
+  const pngDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下載去背 PNG' }).click()
+  const png = await pngDownload
+  expect(png.suggestedFilename()).toBe('孩子的恐龍-去背.png')
+  const pngBytes = await readFile((await png.path())!)
+  expect(Array.from(pngBytes.subarray(0, 8))).toEqual([137, 80, 78, 71, 13, 10, 26, 10])
 
   await page.screenshot({ path: 'artifacts/e2e-imported-stage.png', fullPage: true })
   await page.reload()
@@ -383,6 +394,27 @@ test.describe('mobile', () => {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
+})
+
+test('portable project backup restores artwork and stage settings', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  await expect(page.locator('.stage-status')).toHaveCount(0)
+  const backupDownload = page.waitForEvent('download')
+  await page.getByRole('button', { name: '備份整份作品' }).click()
+  const backup = await backupDownload
+  expect(backup.suggestedFilename()).toMatch(/^ShadowPlay-作品-\d{4}-\d{2}-\d{2}\.json$/)
+  const bytes = await readFile((await backup.path())!)
+  expect(JSON.parse(bytes.toString()).format).toBe('shadowplay-project')
+
+  await page.getByRole('button', { name: '奇想世界', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '月夜山林', exact: true })).toBeVisible()
+  await page.locator('input[accept=".json,application/json"]').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: bytes })
+  await expect(page.getByRole('heading', { name: '用這份備份取代現在舞台？' })).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: '還原這份備份' }).click()
+  await expect(page.getByRole('heading', { name: '傳統皮影戲', exact: true })).toBeVisible()
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  await expect(page.locator('.stage-status')).toHaveCount(0)
 })
 
 test('production app performs with external internet blocked and local server available', async ({ page, context }) => {

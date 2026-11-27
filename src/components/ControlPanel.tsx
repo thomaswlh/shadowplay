@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId } from '../types'
 import { SCENES } from '../types'
 
@@ -19,6 +19,9 @@ interface ControlPanelProps {
   onDuplicate: () => void
   onDelete: () => void
   onDownloadOriginal: () => void
+  onDownloadProcessed: () => void
+  onExportProject: () => void
+  onRestoreBackup: (file: File) => void
   onRestoreExamples: () => void
   onScene: (scene: SceneId) => void
   onLighting: (lighting: Partial<LightingSettings>) => void
@@ -30,8 +33,10 @@ export function ControlPanel(props: ControlPanelProps) {
   const {
     puppets, assets, selectedId, scene, lighting, onSelect, onAdd, onRename,
     onVisibility, onScale, onRotate, onFlip, onLayer, onDuplicate, onDelete,
-    onDownloadOriginal, onRestoreExamples, onScene, onLighting, onResetPositions, onAction,
+    onDownloadOriginal, onDownloadProcessed, onExportProject, onRestoreBackup,
+    onRestoreExamples, onScene, onLighting, onResetPositions, onAction,
   } = props
+  const backupInput = useRef<HTMLInputElement>(null)
   const selected = puppets.find((puppet) => puppet.id === selectedId) ?? null
   const [nameDraft, setNameDraft] = useState(selected?.name ?? '')
 
@@ -101,6 +106,7 @@ export function ControlPanel(props: ControlPanelProps) {
             </div>
             <div className="utility-actions">
               <button className="text-button" type="button" onClick={onDownloadOriginal}>下載原圖</button>
+              <button className="text-button" type="button" onClick={onDownloadProcessed}>下載去背 PNG</button>
               <button className="text-button text-button--danger" type="button" onClick={onDelete}>移除角色</button>
             </div>
           </div>
@@ -135,6 +141,15 @@ export function ControlPanel(props: ControlPanelProps) {
           <output>{lighting.softness}%</output>
         </label>
         <button className="button button--quiet reset-position-button" type="button" onClick={onResetPositions}>角色回到中間</button>
+        <div className="backup-actions" aria-label="作品備份">
+          <button className="button button--secondary button--small" type="button" onClick={onExportProject}>備份整份作品</button>
+          <button className="button button--quiet button--small" type="button" onClick={() => backupInput.current?.click()}>還原備份</button>
+          <input ref={backupInput} type="file" accept=".json,application/json" hidden onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) onRestoreBackup(file)
+            event.currentTarget.value = ''
+          }} />
+        </div>
       </section>
     </aside>
   )

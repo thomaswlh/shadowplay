@@ -1,0 +1,480 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { LightingSettings, Puppet, PuppetAction, SceneId, TheatreProject } from './types'
+import { DEFAULT_LIGHTING, SCENES } from './types'
+import { loadProject, saveProject } from './lib/storage'
+import { createExamplePuppets } from './lib/examples'
+import { clamp, initialPosition, movePuppet, SCREEN } from './lib/stageMath'
+import { downloadBlob, loadImage } from './lib/imageProcessing'
+import { usePuppetAssets } from './hooks/usePuppetAssets'
+import { ControlPanel } from './components/ControlPanel'
+import { HelpDialog } from './components/HelpDialog'
+import { ImportDialog } from './components/ImportDialog'
+import { Modal } from './components/Modal'
+import { TheatreStage, type ActionRequest } from './components/TheatreStage'
+
+type Dialog = 'import' | 'help' | 'delete' | 'reset' | null
+type SaveStatus = 'saved' | 'saving' | 'error'
+
+function snapshot(project: TheatreProject): TheatreProject {
+  return { ...project, puppets: project.puppets.map((puppet) => ({ ...puppet })), lighting: { ...project.lighting } }
+}
+
+function fitScale(image: HTMLImageElement): number {
+  const aspect = image.naturalWidth / image.naturalHeight
+  return Math.min(1, 1.55, (SCREEN.width - 50) / (310 * aspect))
+}
+
+export default function App() {
+  const [project, setProject] = useState<TheatreProject | null>(null)
+  const projectRef = useRef<TheatreProject | null>(null)
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved')
+  const [fatalError, setFatalError] = useState('')
+  const [dialog, setDialog] = useState<Dialog>(null)
+  const [historyCount, setHistoryCount] = useState(0)
+  const history = useRef<TheatreProject[]>([])
+  const [toast, setToast] = useState('')
+  const toastTimer = useRef<number | null>(null)
+  const [actionRequest, setActionRequest] = useState<ActionRequest | null>(null)
+  const actionNonce = useRef(0)
+  const [presentation, setPresentation] = useState(false)
+  const [presentationControls, setPresentationControls] = useState(true)
+  const [lastCreativeScene, setLastCreativeScene] = useState<SceneId>('moonlight')
+  const { assets, error: assetError } = usePuppetAssets(project?.puppets ?? [])
+
+  const applyProject = useCallback((next: TheatreProject) => {
+    projectRef.current = next
+    setProject(next)
+  }, [])
+
+  const showToast = useCallback((message: string) => {
+    setToast(message)
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(''), 3200)
+  }, [])
+
+  const initializeExamples = useCallback(async () => {
+    const puppets = await createExamplePuppets()
+    applyProject({
+      version: 1,
+      puppets,
+      selectedId: puppets[0]?.id ?? null,
+      scene: 'traditional',
+      lighting: { ...DEFAULT_LIGHTING },
+    })
+    setFatalError('')
+  }, [applyProject])
+
+  useEffect(() => {
+    let active = true
+    const start = async () => {
+      try {
+        const saved = await loadProject()
+        if (!active) return
+        if (saved) {
+          if (saved.version !== 1 || !Array.isArray(saved.puppets)) throw new Error('已儲存的作品格式無法讀取。')
+          applyProject(saved)
+        } else {
+          await initializeExamples()
+        }
+      } catch (reason) {
+        if (active) setFatalError(reason instanceof Error ? reason.message : 'ShadowPlay 無法開始，請重新整理頁面。')
+      }
+    }
+    void start()
+    return () => { active = false }
+  }, [applyProject, initializeExamples])
+
+  useEffect(() => {
+    if (!project) return
+    setSaveStatus('saving')
+    const timer = window.setTimeout(() => {
+      saveProject(project).then(() => setSaveStatus('saved')).catch(() => setSaveStatus('error'))
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [project])
+
+  useEffect(() => () => {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+  }, [])
+
+  const pushHistory = useCallback(() => {
+    if (!projectRef.current) return
+    history.current.push(snapshot(projectRef.current))
+    if (history.current.length > 40) history.current.shift()
+    setHistoryCount(history.current.length)
+  }, [])
+
+  const commit = useCallback((update: (current: TheatreProject) => TheatreProject) => {
+    const current = projectRef.current
+    if (!current) return
+    pushHistory()
+    applyProject(update(current))
+  }, [applyProject, pushHistory])
+
+  const transient = useCallback((update: (current: TheatreProject) => TheatreProject) => {
+    const current = projectRef.current
+    if (current) applyProject(update(current))
+  }, [applyProject])
+
+  const undo = useCallback(() => {
+    const previous = history.current.pop()
+    if (!previous) return
+    applyProject(previous)
+    setHistoryCount(history.current.length)
+    setActionRequest(null)
+    showToast('已復原上一個動作')
+  }, [applyProject, showToast])
+
+  const closeDialog = useCallback(() => setDialog(null), [])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement
+      const isEditing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+      if (dialog) return
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !isEditing) {
+        event.preventDefault()
+        undo()
+      }
+      if (presentation && event.key === 'Escape') {
+        event.preventDefault()
+        setPresentation(false)
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+      }
+      if (presentation && event.key.toLowerCase() === 'h' && !isEditing) {
+        setPresentationControls((value) => !value)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [dialog, presentation, undo])
+
+  useEffect(() => {
+    const handleFullscreen = () => {
+      if (!document.fullscreenElement) setPresentation(false)
+    }
+    document.addEventListener('fullscreenchange', handleFullscreen)
+    return () => document.removeEventListener('fullscreenchange', handleFullscreen)
+  }, [])
+
+  const selectPuppet = (id: string) => transient((current) => ({ ...current, selectedId: id }))
+
+  const addPuppet = async (puppet: Puppet) => {
+    try {
+      const image = await loadImage(puppet.processedBlob)
+      const index = projectRef.current?.puppets.length ?? 0
+      const position = initialPosition(index)
+      const added = { ...puppet, scale: fitScale(image), x: position.x + 80, y: position.y }
+      commit((current) => ({ ...current, puppets: [...current.puppets, added], selectedId: added.id }))
+      setDialog(null)
+      showToast(`${added.name} 已經登上舞台`)
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : '角色加入失敗，請再試一次。')
+      throw reason
+    }
+  }
+
+  const nudgePuppet = (id: string, changes: Partial<Pick<Puppet, 'x' | 'y' | 'scale' | 'rotation' | 'flipX'>>) => {
+    const asset = assets[id]
+    if (!asset) return
+    commit((state) => ({
+      ...state,
+      puppets: state.puppets.map((puppet) => {
+        if (puppet.id !== id) return puppet
+        const scale = clamp(changes.scale ?? puppet.scale, 0.25, fitScale(asset.image))
+        const next = { ...puppet, ...changes, scale }
+        const position = movePuppet(next, asset.image, next.x, next.y)
+        return { ...next, ...position }
+      }),
+    }))
+  }
+
+  const updateSelected = (changes: Partial<Puppet>) => {
+    if (projectRef.current?.selectedId) nudgePuppet(projectRef.current.selectedId, changes)
+  }
+
+  const performAction = (type: PuppetAction) => {
+    const current = projectRef.current
+    const selected = current?.puppets.find((puppet) => puppet.id === current.selectedId)
+    if (!selected?.visible) {
+      showToast('先選一個看得見的角色')
+      return
+    }
+    actionNonce.current += 1
+    setActionRequest({ puppetId: selected.id, type, nonce: actionNonce.current })
+  }
+
+  const changeScene = (scene: SceneId) => {
+    if (scene !== 'traditional') setLastCreativeScene(scene)
+    commit((current) => ({ ...current, scene }))
+  }
+
+  const changeLighting = (lighting: Partial<LightingSettings>) => {
+    commit((current) => ({ ...current, lighting: { ...current.lighting, ...lighting } }))
+  }
+
+  const duplicateSelected = () => {
+    const current = projectRef.current
+    const selected = current?.puppets.find((puppet) => puppet.id === current.selectedId)
+    if (!current || !selected) return
+    const copy: Puppet = { ...selected, id: crypto.randomUUID(), name: `${selected.name} 副本`, x: selected.x + 36, y: selected.y + 18, isExample: false }
+    commit((state) => ({ ...state, puppets: [...state.puppets, copy], selectedId: copy.id }))
+    showToast('已複製角色，可以分別移動')
+  }
+
+  const deleteSelected = () => {
+    const current = projectRef.current
+    if (!current?.selectedId) return
+    const index = current.puppets.findIndex((puppet) => puppet.id === current.selectedId)
+    const remaining = current.puppets.filter((puppet) => puppet.id !== current.selectedId)
+    commit((state) => ({ ...state, puppets: remaining, selectedId: remaining[Math.min(index, remaining.length - 1)]?.id ?? null }))
+    setDialog(null)
+    showToast('角色已移除，可以用「復原」找回')
+  }
+
+  const changeLayer = (direction: 'forward' | 'backward') => {
+    const current = projectRef.current
+    if (!current?.selectedId) return
+    commit((state) => {
+      const puppets = [...state.puppets]
+      const index = puppets.findIndex((puppet) => puppet.id === state.selectedId)
+      const nextIndex = index + (direction === 'forward' ? 1 : -1)
+      if (index < 0 || nextIndex < 0 || nextIndex >= puppets.length) return state
+      ;[puppets[index], puppets[nextIndex]] = [puppets[nextIndex], puppets[index]]
+      return { ...state, puppets }
+    })
+  }
+
+  const resetPositions = () => {
+    commit((current) => ({
+      ...current,
+      puppets: current.puppets.map((puppet, index) => ({ ...puppet, ...initialPosition(index), rotation: 0, flipX: false })),
+    }))
+    setDialog(null)
+    showToast('所有角色已回到舞台中間')
+  }
+
+  const restoreExamples = async () => {
+    try {
+      const examples = await createExamplePuppets()
+      const current = projectRef.current
+      if (!current) return
+      const missing = examples.filter((example) => !current.puppets.some((puppet) => puppet.id === example.id))
+      if (missing.length === 0) {
+        showToast('示範角色都已經在舞台上了')
+        return
+      }
+      commit((state) => ({ ...state, puppets: [...state.puppets, ...missing], selectedId: missing[0].id }))
+      showToast('已補回示範角色')
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : '示範角色載入失敗。')
+    }
+  }
+
+  const enterPresentation = () => {
+    const current = projectRef.current
+    const visible = current?.puppets.filter((puppet) => puppet.visible) ?? []
+    if (visible.length === 0) {
+      showToast('先讓至少一個角色顯示在舞台上')
+      return
+    }
+    if (current && !visible.some((puppet) => puppet.id === current.selectedId)) {
+      transient((state) => ({ ...state, selectedId: visible[0].id }))
+    }
+    setPresentationControls(true)
+    setPresentation(true)
+    if (document.documentElement.requestFullscreen) {
+      void document.documentElement.requestFullscreen().catch(() => {})
+    }
+  }
+
+  const exitPresentation = () => {
+    setPresentation(false)
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
+  }
+
+  if (!project && !fatalError) {
+    return (
+      <main className="startup-screen">
+        <div className="startup-brand"><span>影</span><h1>ShadowPlay</h1><p>皮影小戲台</p></div>
+        <p className="startup-status" role="status">正在準備戲台與本機作品…</p>
+      </main>
+    )
+  }
+
+  if (!project) {
+    return (
+      <main className="startup-screen">
+        <div className="startup-brand"><span>影</span><h1>ShadowPlay</h1><p>皮影小戲台</p></div>
+        <p className="message message--error" role="alert">{fatalError}</p>
+        <div className="startup-actions">
+          <button className="button button--secondary" type="button" onClick={() => window.location.reload()}>重新載入</button>
+          <button className="button button--primary" type="button" onClick={() => void initializeExamples()}>使用示範角色開始</button>
+        </div>
+      </main>
+    )
+  }
+
+  const selected = project.puppets.find((puppet) => puppet.id === project.selectedId) ?? null
+  const currentScene = SCENES.find((scene) => scene.id === project.scene)!
+  const visiblePuppets = project.puppets.filter((puppet) => puppet.visible)
+
+  if (presentation) {
+    return (
+      <main className="presentation-mode">
+        <div className="presentation-topbar">
+          <div><strong>演出中</strong><span>{currentScene.name}</span></div>
+          <div>
+            <button className="button button--quiet" type="button" aria-pressed={!presentationControls} onClick={() => setPresentationControls((value) => !value)}>{presentationControls ? '專心看戲' : '顯示控制'}</button>
+            <button className="button button--secondary" type="button" onClick={exitPresentation}>離開演出</button>
+          </div>
+        </div>
+        <TheatreStage
+          puppets={project.puppets}
+          assets={assets}
+          selectedId={project.selectedId}
+          scene={project.scene}
+          lighting={project.lighting}
+          actionRequest={actionRequest}
+          onSelect={selectPuppet}
+          onDragStart={pushHistory}
+          onDragEnd={() => {}}
+          onMove={(id, x, y) => transient((current) => ({ ...current, puppets: current.puppets.map((puppet) => puppet.id === id ? { ...puppet, x, y } : puppet) }))}
+          onNudge={nudgePuppet}
+          onAction={performAction}
+          onAdd={() => setDialog('import')}
+        />
+        {presentationControls && (
+          <div className="presentation-controls" aria-label="演出控制">
+            <label>
+              <span>選角色</span>
+              <select value={project.selectedId ?? ''} onChange={(event) => selectPuppet(event.target.value)}>
+                {visiblePuppets.map((puppet) => <option key={puppet.id} value={puppet.id}>{puppet.name}</option>)}
+              </select>
+            </label>
+            <button className="button button--accent" type="button" disabled={!selected} onClick={() => performAction('jump')}>跳一下</button>
+            <button className="button button--accent" type="button" disabled={!selected} onClick={() => performAction('wiggle')}>搖一搖</button>
+            <button className="button button--secondary" type="button" aria-pressed={project.lighting.silhouette} onClick={() => changeLighting({ silhouette: !project.lighting.silhouette })}>{project.lighting.silhouette ? '恢復彩色' : '變成剪影'}</button>
+            <label className="presentation-light">
+              <span>燈光</span>
+              <input type="range" min="35" max="100" value={project.lighting.intensity} onChange={(event) => changeLighting({ intensity: Number(event.target.value) })} />
+            </label>
+          </div>
+        )}
+        <p className="presentation-hint">直接拖動角色表演 · Esc 離開</p>
+        {toast && <div className="toast" role="status">{toast}</div>}
+      </main>
+    )
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <div className="brand" aria-label="ShadowPlay 皮影小戲台">
+          <span className="brand-seal" aria-hidden="true">影</span>
+          <div><strong>ShadowPlay</strong><span>皮影小戲台</span></div>
+        </div>
+        <nav className="mode-switch" aria-label="切換演出風格">
+          <button type="button" className={project.scene === 'traditional' ? 'is-active' : ''} aria-pressed={project.scene === 'traditional'} onClick={() => changeScene('traditional')}>皮影戲</button>
+          <button type="button" className={project.scene !== 'traditional' ? 'is-active' : ''} aria-pressed={project.scene !== 'traditional'} onClick={() => changeScene(lastCreativeScene)}>奇想世界</button>
+        </nav>
+        <div className="header-actions">
+          <button className="button button--quiet" type="button" onClick={undo} disabled={historyCount === 0}>復原</button>
+          <button className="button button--quiet" type="button" onClick={() => setDialog('help')}>操作說明</button>
+          <button className="button button--primary" type="button" onClick={enterPresentation}>開始演出</button>
+        </div>
+      </header>
+
+      {assetError && <div className="app-alert" role="alert"><span>{assetError}</span><button className="text-button" type="button" onClick={() => window.location.reload()}>重新載入角色</button></div>}
+      {saveStatus === 'error' && <div className="app-alert" role="alert"><span>作品暫時無法儲存，請勿關閉頁面。可先下載原圖保留。</span><button className="text-button" type="button" onClick={() => {
+        saveProject(project).then(() => { setSaveStatus('saved'); showToast('作品已儲存') }).catch(() => showToast('仍未儲存成功，請檢查瀏覽器空間'))
+      }}>再試一次</button></div>}
+
+      <div className="app-layout">
+        <ControlPanel
+          puppets={project.puppets}
+          assets={assets}
+          selectedId={project.selectedId}
+          scene={project.scene}
+          lighting={project.lighting}
+          onSelect={selectPuppet}
+          onAdd={() => setDialog('import')}
+          onRename={(id, name) => commit((current) => ({ ...current, puppets: current.puppets.map((puppet) => puppet.id === id ? { ...puppet, name } : puppet) }))}
+          onVisibility={(id) => commit((current) => ({ ...current, puppets: current.puppets.map((puppet) => puppet.id === id ? { ...puppet, visible: !puppet.visible } : puppet) }))}
+          onScale={(scale) => updateSelected({ scale })}
+          onRotate={(amount) => updateSelected({ rotation: (selected?.rotation ?? 0) + amount })}
+          onFlip={() => updateSelected({ flipX: !selected?.flipX })}
+          onLayer={changeLayer}
+          onDuplicate={duplicateSelected}
+          onDelete={() => setDialog('delete')}
+          onDownloadOriginal={() => {
+            if (!selected) return
+            const extension = selected.originalBlob.type === 'image/jpeg' ? 'jpg' : selected.originalBlob.type === 'image/webp' ? 'webp' : 'png'
+            downloadBlob(selected.originalBlob, `${selected.name}-原圖.${extension}`)
+          }}
+          onRestoreExamples={() => void restoreExamples()}
+          onScene={changeScene}
+          onLighting={changeLighting}
+          onResetPositions={() => setDialog('reset')}
+          onAction={performAction}
+        />
+
+        <main className="theatre-workspace">
+          <div className="stage-heading">
+            <div><h1>{currentScene.name}</h1><p>{currentScene.description}</p></div>
+            <span className={`save-status save-status--${saveStatus}`} role="status">{saveStatus === 'saving' ? '正在儲存…' : saveStatus === 'saved' ? '作品已存在這台電腦' : '儲存需要處理'}</span>
+          </div>
+          <TheatreStage
+            puppets={project.puppets}
+            assets={assets}
+            selectedId={project.selectedId}
+            scene={project.scene}
+            lighting={project.lighting}
+            actionRequest={actionRequest}
+            onSelect={selectPuppet}
+            onDragStart={pushHistory}
+            onDragEnd={() => {}}
+            onMove={(id, x, y) => transient((current) => ({ ...current, puppets: current.puppets.map((puppet) => puppet.id === id ? { ...puppet, x, y } : puppet) }))}
+            onNudge={nudgePuppet}
+            onAction={performAction}
+            onAdd={() => setDialog('import')}
+          />
+          <div className="stage-bottom-bar">
+            <div className="selected-caption">
+              <span>現在表演</span>
+              <strong>{selected?.name ?? '還沒有選取角色'}</strong>
+            </div>
+            <div className="quick-actions">
+              <button className="button button--accent" type="button" disabled={!selected?.visible} onClick={() => performAction('jump')}>跳一下</button>
+              <button className="button button--accent" type="button" disabled={!selected?.visible} onClick={() => performAction('wiggle')}>搖一搖</button>
+            </div>
+          </div>
+          <p className="stage-instructions">拖動角色就能演戲。多選幾個角色，讓牠們一起動起來。</p>
+        </main>
+      </div>
+
+      <footer className="app-footer"><span>影在光後，故事在孩子手中。</span><span>所有作品只留在這台電腦，不需要網路。</span></footer>
+
+      {dialog === 'import' && <ImportDialog onClose={closeDialog} onAdd={(puppet) => void addPuppet(puppet)} />}
+      {dialog === 'help' && <HelpDialog onClose={closeDialog} />}
+      {dialog === 'delete' && (
+        <Modal title="移除這個角色？" description={selected ? `「${selected.name}」會從舞台消失，原始照片也會一起移除。` : undefined} onClose={closeDialog}>
+          <p className="dialog-copy">別擔心，按「復原」或 Ctrl / ⌘ + Z 就能找回。</p>
+          <div className="modal-footer">
+            <button className="button button--secondary" type="button" onClick={closeDialog}>先留著</button>
+            <button className="button button--danger" type="button" onClick={deleteSelected}>移除角色</button>
+          </div>
+        </Modal>
+      )}
+      {dialog === 'reset' && (
+        <Modal title="讓所有角色回到中間？" description="作品、名字和去背結果都會保留，只會調整位置與方向。" onClose={closeDialog}>
+          <div className="modal-footer">
+            <button className="button button--secondary" type="button" onClick={closeDialog}>取消</button>
+            <button className="button button--primary" type="button" onClick={resetPositions}>回到中間</button>
+          </div>
+        </Modal>
+      )}
+      {toast && <div className="toast" role="status">{toast}</div>}
+    </div>
+  )
+}

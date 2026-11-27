@@ -1,0 +1,73 @@
+[
+  {
+    "name": "duplicate-character",
+    "count": 4,
+    "selected": "9d46246d-7e11-47eb-b7cc-c0deb959705f",
+    "selectedName": "小赤龍（示範） 副本"
+  },
+  {
+    "name": "layer-reorder",
+    "order": [
+      "小赤龍（示範）",
+      "會跳舞的花（示範）",
+      "月兔（示範）",
+      "小赤龍（示範） 副本"
+    ],
+    "rabbitIndex": 2
+  },
+  {
+    "name": "hide-and-show",
+    "hidden": false,
+    "restoredVisible": true
+  },
+  {
+    "name": "reset-positions",
+    "positions": [
+      {
+        "name": "小赤龍（示範）",
+        "x": 430,
+        "y": 430,
+        "rotation": 0,
+        "flipX": false
+      },
+      {
+        "name": "會跳舞的花（示範）",
+        "x": 740,
+        "y": 405,
+        "rotation": 0,
+        "flipX": false
+      },
+      {
+        "name": "月兔（示範）",
+        "x": 600,
+        "y": 545,
+        "rotation": 0,
+        "flipX": false
+      },
+      {
+        "name": "小赤龍（示範） 副本",
+        "x": 300,
+        "y": 545,
+        "rotation": 0,
+        "flipX": false
+      }
+    ],
+    "errors": []
+  },
+  {
+    "name": "single-touch-drag",
+    "before": {
+      "x": 410,
+      "y": 425
+    },
+    "after": {
+      "x": 480.00001341432005,
+      "y": 375.0000335358001
+    },
+    "delta": {
+      "x": 70.00001341432005,
+      "y": -49.99996646419987
+    },
+    "secondUnchanged": true
+  }
+]

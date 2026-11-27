@@ -1,0 +1,366 @@
+{
+  "controlledOnlineReload": false,
+  "beforeOffline": {
+    "controller": "http://127.0.0.1:4173/sw.js",
+    "entries": [
+      {
+        "url": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "text/javascript"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/assets/index-DGrdSPP0.css",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "text/css"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/index.html",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "text/html;charset=utf-8"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/manifest.webmanifest",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "application/manifest+json"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/favicon.svg",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "image/svg+xml"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/examples/dragon.svg",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "image/svg+xml"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/examples/rabbit.svg",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "image/svg+xml"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/examples/flower.svg",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "image/svg+xml"
+        }
+      }
+    ],
+    "matches": {
+      "stringUrl": true,
+      "corsRequest": true,
+      "cachedKey": true,
+      "cachedKeyIgnoringVary": true
+    },
+    "assetUrl": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+    "application": true
+  },
+  "reloadError": null,
+  "afterOffline": {
+    "title": "ShadowPlay 皮影小戲台",
+    "application": false,
+    "bodyText": "",
+    "controller": "http://127.0.0.1:4173/sw.js"
+  },
+  "failedRequests": [
+    {
+      "url": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+      "type": "script",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/index-DGrdSPP0.css",
+      "type": "stylesheet",
+      "failure": "net::ERR_FAILED"
+    }
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4173/",
+      "status": 200,
+      "fromServiceWorker": true
+    }
+  ],
+  "consoleMessages": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    }
+  ],
+  "networkRequests": [
+    {
+      "requestId": "22742.28",
+      "url": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+      "type": "Script",
+      "headers": {
+        "Origin": "http://127.0.0.1:4173",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "Referer": "http://127.0.0.1:4173/",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0"
+      }
+    },
+    {
+      "requestId": "22742.29",
+      "url": "http://127.0.0.1:4173/assets/index-DGrdSPP0.css",
+      "type": "Stylesheet",
+      "headers": {
+        "Origin": "http://127.0.0.1:4173",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "Referer": "http://127.0.0.1:4173/",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0"
+      }
+    }
+  ]
+}
+{
+  "controlledOnlineReload": true,
+  "beforeOffline": {
+    "controller": "http://127.0.0.1:4173/sw.js",
+    "entries": [
+      {
+        "url": "http://127.0.0.1:4173/",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "text/html"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/index.html",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "text/html;charset=utf-8"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/manifest.webmanifest",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "application/manifest+json"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/favicon.svg",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "image/svg+xml"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/examples/dragon.svg",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "image/svg+xml"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/examples/rabbit.svg",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "image/svg+xml"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/examples/flower.svg",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "image/svg+xml"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "text/javascript"
+        }
+      },
+      {
+        "url": "http://127.0.0.1:4173/assets/index-DGrdSPP0.css",
+        "mode": "no-cors",
+        "credentials": "omit",
+        "destination": "",
+        "response": {
+          "status": 200,
+          "type": "basic",
+          "vary": "Origin",
+          "contentType": "text/css"
+        }
+      }
+    ],
+    "matches": {
+      "stringUrl": false,
+      "corsRequest": false,
+      "cachedKey": true,
+      "cachedKeyIgnoringVary": true
+    },
+    "assetUrl": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+    "application": true
+  },
+  "reloadError": null,
+  "afterOffline": {
+    "title": "ShadowPlay 皮影小戲台",
+    "application": true,
+    "bodyText": "影\nShadowPlay\n皮影小戲台\n皮影戲\n奇想世界\n復原\n操作說明\n開始演出\n戲偶\n加入作品\n小赤龍（示範）\n第 1 層\n隱藏\n月兔（示範）\n第 2 層\n隱藏\n會跳舞的花（示範）\n第 3 層\n隱藏\n角色名字\n大小\n83%\n向左轉\n向右轉\n翻面\n複製角色\n往後一層\n往前一層\n跳一下\n搖一搖\n下載原圖\n移除角色\n補回示範角色\n舞台設定\n傳統皮影戲\n暖燈、布幕與透光紙屏\n月夜山林\n月色、松林與遠處山谷\n紙上奇遇\n日光、青山與會動的紙偶\n彩色皮影\n黑色剪影\n燈光亮度\n76%\n影子柔和度\n38%\n角色回到中間\n傳統皮影戲\n\n暖燈、布幕與透光紙屏\n\n作品已存在這台電腦\n現在表演\n小赤龍（示範）\n跳一下",
+    "controller": "http://127.0.0.1:4173/sw.js"
+  },
+  "failedRequests": [],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:4173/",
+      "status": 200,
+      "fromServiceWorker": true
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/index-DGrdSPP0.css",
+      "status": 200,
+      "fromServiceWorker": true
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+      "status": 200,
+      "fromServiceWorker": true
+    }
+  ],
+  "consoleMessages": [],
+  "networkRequests": [
+    {
+      "requestId": "22761.43",
+      "url": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+      "type": "Script",
+      "headers": {
+        "Origin": "http://127.0.0.1:4173",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "Referer": "http://127.0.0.1:4173/",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0"
+      }
+    },
+    {
+      "requestId": "22761.44",
+      "url": "http://127.0.0.1:4173/assets/index-DGrdSPP0.css",
+      "type": "Stylesheet",
+      "headers": {
+        "Origin": "http://127.0.0.1:4173",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "Referer": "http://127.0.0.1:4173/",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0"
+      }
+    }
+  ]
+}

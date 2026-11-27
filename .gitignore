@@ -3,4 +3,14 @@ dist/
 .superpowers/
 playwright-report/
 test-results/
+artifacts/
 .DS_Store
+
+docs/audits/evidence/**/*.png
+!docs/audits/evidence/fixture-*.png
+!docs/audits/evidence/offline-ab-cold.png
+!docs/audits/evidence/offline-ab-warm.png
+!docs/audits/evidence/04-action-all-cast-midflight.png
+!docs/audits/evidence/12-photo-auto-metrics.png
+!docs/audits/evidence/14-storage-failure.png
+!docs/audits/evidence/16-transient-open-failure.png

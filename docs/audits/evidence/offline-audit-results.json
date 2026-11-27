@@ -1,0 +1,60 @@
+{
+  "online": {
+    "href": "http://127.0.0.1:4173/",
+    "controller": "http://127.0.0.1:4173/sw.js",
+    "caches": [
+      {
+        "key": "shadowplay-v1",
+        "requests": [
+          "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+          "http://127.0.0.1:4173/assets/index-DGrdSPP0.css",
+          "http://127.0.0.1:4173/",
+          "http://127.0.0.1:4173/index.html",
+          "http://127.0.0.1:4173/manifest.webmanifest",
+          "http://127.0.0.1:4173/favicon.svg",
+          "http://127.0.0.1:4173/examples/dragon.svg",
+          "http://127.0.0.1:4173/examples/rabbit.svg",
+          "http://127.0.0.1:4173/examples/flower.svg"
+        ]
+      }
+    ],
+    "application": true
+  },
+  "reloadResponse": {
+    "status": 200,
+    "url": "http://127.0.0.1:4173/",
+    "fromServiceWorker": true
+  },
+  "offline": {
+    "href": "http://127.0.0.1:4173/",
+    "title": "ShadowPlay 皮影小戲台",
+    "text": "",
+    "application": false,
+    "controller": "http://127.0.0.1:4173/sw.js",
+    "cachedIndex": true,
+    "cachedRoot": true,
+    "cachedJs": true,
+    "cachedCss": true
+  },
+  "consoleMessages": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED"
+    }
+  ],
+  "pageErrors": [],
+  "failedRequests": [
+    {
+      "url": "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "url": "http://127.0.0.1:4173/assets/index-DGrdSPP0.css",
+      "failure": "net::ERR_FAILED"
+    }
+  ]
+}

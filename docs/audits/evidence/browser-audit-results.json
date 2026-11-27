@@ -1,0 +1,285 @@
+{
+  "fixtures": {
+    "transparent": {
+      "path": "/Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/fixture-transparent.png",
+      "sha256": "8e926c04f6789ee0d7f21e56f201942696d1bffa98b064df80fddd1a88935613"
+    },
+    "photo": {
+      "path": "/Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/fixture-photo.png",
+      "sha256": "d0fd5d5f573899b31a62ec45626f54f684bf3904506abe9adbccf9e58b2439dd"
+    },
+    "busy": {
+      "path": "/Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/fixture-busy.png",
+      "sha256": "e22c705e9d26c7a924210432304d731001d8bc94748dccbce3123e8c54e4c1a2"
+    }
+  },
+  "results": [
+    {
+      "name": "clean-first-launch",
+      "title": "ShadowPlay 皮影小戲台",
+      "selectedScene": "傳統皮影戲",
+      "cast": [
+        "小赤龍（示範）第 1 層",
+        "隱藏",
+        "月兔（示範）第 2 層",
+        "隱藏",
+        "會跳舞的花（示範）第 3 層",
+        "隱藏"
+      ],
+      "storageStatus": "作品已存在這台電腦",
+      "canvas": {
+        "css": [
+          1086,
+          678.75
+        ],
+        "backing": [
+          2400,
+          1500
+        ],
+        "dpr": 2
+      },
+      "viewport": [
+        1440,
+        1000
+      ],
+      "document": [
+        1440,
+        1034
+      ]
+    },
+    {
+      "name": "selected-action-observation",
+      "stageSamples": [
+        23550696,
+        23608742,
+        23571827,
+        23577535,
+        23624015,
+        23570316,
+        23596332,
+        23548103
+      ],
+      "note": "Screenshot and source trace used to determine whether unselected cast members moved."
+    },
+    {
+      "name": "help-dialog",
+      "escapeClosed": true
+    },
+    {
+      "name": "transparent-import-editor",
+      "headings": [
+        "修整你的皮影"
+      ],
+      "buttons": [
+        {
+          "name": "×",
+          "disabled": false
+        },
+        {
+          "name": "自動",
+          "disabled": false
+        },
+        {
+          "name": "淺色底",
+          "disabled": false
+        },
+        {
+          "name": "深色底",
+          "disabled": false
+        },
+        {
+          "name": "重新去背",
+          "disabled": false
+        },
+        {
+          "name": "擦除",
+          "disabled": false
+        },
+        {
+          "name": "補回",
+          "disabled": false
+        },
+        {
+          "name": "復原一筆",
+          "disabled": true
+        },
+        {
+          "name": "看原始照片",
+          "disabled": false
+        },
+        {
+          "name": "換一張",
+          "disabled": false
+        },
+        {
+          "name": "放上舞台",
+          "disabled": false
+        }
+      ],
+      "canvases": [
+        {
+          "css": [
+            640,
+            480
+          ],
+          "backing": [
+            640,
+            480
+          ]
+        }
+      ],
+      "text": "修整你的皮影\n\n先去背，再用畫筆修補。原始照片會完整保留。\n\n×\n自動\n淺色底\n深色底\n去背強度\n30\n重新去背\n擦除\n補回\n筆刷大小\n42\n復原一筆\n看原始照片\n換一張\n角色名字\n放上舞台\n\n重新去背會清除手動修整。原圖永遠保留，可隨時換一張或重新開始。"
+    },
+    {
+      "name": "transparent-added",
+      "cast": [
+        "小赤龍（示範）第 1 層",
+        "隱藏",
+        "月兔（示範）第 2 層",
+        "隱藏",
+        "會跳舞的花（示範）第 3 層",
+        "隱藏",
+        "fixture-transparent第 4 層",
+        "隱藏"
+      ],
+      "status": "作品已存在這台電腦"
+    },
+    {
+      "name": "reload-after-import",
+      "cast": [
+        "小赤龍（示範）第 1 層",
+        "隱藏",
+        "月兔（示範）第 2 層",
+        "隱藏",
+        "會跳舞的花（示範）第 3 層",
+        "隱藏",
+        "fixture-transparent第 4 層",
+        "隱藏"
+      ],
+      "status": "作品已存在這台電腦"
+    },
+    {
+      "name": "photo-import-editor",
+      "text": "修整你的皮影\n\n先去背，再用畫筆修補。原始照片會完整保留。\n\n×\n自動\n淺色底\n深色底\n去背強度\n30\n重新去背\n擦除\n補回\n筆刷大小\n42\n復原一筆\n看原始照片\n換一張\n角色名字\n放上舞台\n\n重新去背會清除手動修整。原圖永遠保留，可隨時換一張或重新開始。"
+    },
+    {
+      "name": "photo-added-and-renamed",
+      "selectedName": "小狐狸（審核用）"
+    },
+    {
+      "name": "persisted-image-hashes",
+      "expectedOriginalSha256": "d0fd5d5f573899b31a62ec45626f54f684bf3904506abe9adbccf9e58b2439dd",
+      "persistedImages": null
+    },
+    {
+      "name": "presentation",
+      "presentation": true,
+      "canvasCount": 1,
+      "text": "演出中\n傳統皮影戲\n專心看戲\n離開演出\n選角色\n小赤龍（示範）\n月兔（示範）\n會跳舞的花（示範）\nfixture-transparent\n小狐狸（審核用）\n跳一下\n搖一搖\n變成剪影\n燈光\n\n直接拖動角色表演 · Esc 離開\n\nfixture-photo 已經登上舞台",
+      "buttons": [
+        "專心看戲",
+        "離開演出",
+        "跳一下",
+        "搖一搖",
+        "變成剪影"
+      ],
+      "scroll": [
+        1440,
+        1000
+      ]
+    },
+    {
+      "name": "escape-exits-presentation",
+      "presentation": 0
+    },
+    {
+      "name": "creative-controls",
+      "scene": "月夜山林",
+      "brightness": "45",
+      "softness": "80"
+    },
+    {
+      "name": "undo-after-mode-change",
+      "enabled": true,
+      "scene": "月夜山林"
+    },
+    {
+      "name": "reload-after-mode-and-controls",
+      "scene": "傳統皮影戲",
+      "brightness": "76",
+      "castCount": 10
+    },
+    {
+      "name": "busy-image-save-result",
+      "dialogStillOpen": false,
+      "dialogText": null,
+      "toast": [
+        "fixture-busy 已經登上舞台"
+      ]
+    },
+    {
+      "name": "delete-recovery",
+      "beforeDelete": 12,
+      "afterDelete": 10,
+      "afterUndo": 12
+    },
+    {
+      "name": "console",
+      "consoleMessages": [
+        {
+          "type": "debug",
+          "text": "[vite] connecting..."
+        },
+        {
+          "type": "debug",
+          "text": "[vite] connected."
+        },
+        {
+          "type": "info",
+          "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+        },
+        {
+          "type": "debug",
+          "text": "[vite] connecting..."
+        },
+        {
+          "type": "debug",
+          "text": "[vite] connected."
+        },
+        {
+          "type": "info",
+          "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+        },
+        {
+          "type": "warning",
+          "text": "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+        },
+        {
+          "type": "debug",
+          "text": "[vite] connecting..."
+        },
+        {
+          "type": "debug",
+          "text": "[vite] connected."
+        },
+        {
+          "type": "info",
+          "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+        },
+        {
+          "type": "debug",
+          "text": "[vite] connecting..."
+        },
+        {
+          "type": "debug",
+          "text": "[vite] connected."
+        },
+        {
+          "type": "info",
+          "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+        }
+      ],
+      "pageErrors": []
+    }
+  ]
+}

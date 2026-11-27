@@ -1,0 +1,141 @@
+import { useEffect, useState } from 'react'
+import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId } from '../types'
+import { SCENES } from '../types'
+
+interface ControlPanelProps {
+  puppets: Puppet[]
+  assets: Record<string, PuppetAsset>
+  selectedId: string | null
+  scene: SceneId
+  lighting: LightingSettings
+  onSelect: (id: string) => void
+  onAdd: () => void
+  onRename: (id: string, name: string) => void
+  onVisibility: (id: string) => void
+  onScale: (scale: number) => void
+  onRotate: (amount: number) => void
+  onFlip: () => void
+  onLayer: (direction: 'forward' | 'backward') => void
+  onDuplicate: () => void
+  onDelete: () => void
+  onDownloadOriginal: () => void
+  onRestoreExamples: () => void
+  onScene: (scene: SceneId) => void
+  onLighting: (lighting: Partial<LightingSettings>) => void
+  onResetPositions: () => void
+  onAction: (action: PuppetAction) => void
+}
+
+export function ControlPanel(props: ControlPanelProps) {
+  const {
+    puppets, assets, selectedId, scene, lighting, onSelect, onAdd, onRename,
+    onVisibility, onScale, onRotate, onFlip, onLayer, onDuplicate, onDelete,
+    onDownloadOriginal, onRestoreExamples, onScene, onLighting, onResetPositions, onAction,
+  } = props
+  const selected = puppets.find((puppet) => puppet.id === selectedId) ?? null
+  const [nameDraft, setNameDraft] = useState(selected?.name ?? '')
+
+  useEffect(() => setNameDraft(selected?.name ?? ''), [selected?.id, selected?.name])
+
+  const commitName = () => {
+    const name = nameDraft.trim()
+    if (selected && name && name !== selected.name) onRename(selected.id, name)
+    else setNameDraft(selected?.name ?? '')
+  }
+
+  return (
+    <aside className="control-panel" aria-label="演出準備">
+      <section className="panel-section puppet-section" aria-labelledby="puppet-heading">
+        <div className="section-heading">
+          <h2 id="puppet-heading">戲偶</h2>
+          <button className="button button--primary button--small" type="button" onClick={onAdd}>加入作品</button>
+        </div>
+
+        {puppets.length === 0 ? (
+          <div className="panel-empty">
+            <strong>還沒有戲偶</strong>
+            <span>加入孩子親手做的角色，或先補回示範角色。</span>
+            <button className="button button--secondary" type="button" onClick={onRestoreExamples}>補回示範角色</button>
+          </div>
+        ) : (
+          <div className="puppet-list" role="list" aria-label="舞台上的戲偶">
+            {puppets.map((puppet, index) => (
+              <div key={puppet.id} className={`puppet-row${puppet.id === selectedId ? ' is-selected' : ''}${!puppet.visible ? ' is-hidden' : ''}`} role="listitem">
+                <button className="puppet-select" type="button" aria-pressed={puppet.id === selectedId} onClick={() => onSelect(puppet.id)}>
+                  {assets[puppet.id] ? <img src={assets[puppet.id].url} alt="" /> : <span className="thumbnail-placeholder">影</span>}
+                  <span>{puppet.name}</span>
+                  <small>{puppet.visible ? `第 ${index + 1} 層` : '已隱藏'}</small>
+                </button>
+                <button className="visibility-button" type="button" aria-label={`${puppet.visible ? '隱藏' : '顯示'}${puppet.name}`} aria-pressed={!puppet.visible} onClick={() => onVisibility(puppet.id)}>
+                  {puppet.visible ? '隱藏' : '顯示'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {selected && (
+          <div className="selected-controls">
+            <label className="name-field">
+              <span>角色名字</span>
+              <input value={nameDraft} maxLength={24} onChange={(event) => setNameDraft(event.target.value)} onBlur={commitName} onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur()
+              }} />
+            </label>
+            <label className="range-field">
+              <span>大小</span>
+              <input type="range" min="0.35" max="1.8" step="0.05" value={selected.scale} onChange={(event) => onScale(Number(event.target.value))} />
+              <output>{Math.round(selected.scale * 100)}%</output>
+            </label>
+            <div className="button-grid">
+              <button className="button button--secondary" type="button" onClick={() => onRotate(-10)}>向左轉</button>
+              <button className="button button--secondary" type="button" onClick={() => onRotate(10)}>向右轉</button>
+              <button className="button button--secondary" type="button" onClick={onFlip}>翻面</button>
+              <button className="button button--secondary" type="button" onClick={onDuplicate}>複製角色</button>
+              <button className="button button--quiet" type="button" onClick={() => onLayer('backward')}>往後一層</button>
+              <button className="button button--quiet" type="button" onClick={() => onLayer('forward')}>往前一層</button>
+            </div>
+            <div className="selected-actions">
+              <button className="button button--accent" type="button" onClick={() => onAction('jump')}>跳一下</button>
+              <button className="button button--accent" type="button" onClick={() => onAction('wiggle')}>搖一搖</button>
+            </div>
+            <div className="utility-actions">
+              <button className="text-button" type="button" onClick={onDownloadOriginal}>下載原圖</button>
+              <button className="text-button text-button--danger" type="button" onClick={onDelete}>移除角色</button>
+            </div>
+          </div>
+        )}
+        {puppets.length > 0 && <button className="text-button restore-examples" type="button" onClick={onRestoreExamples}>補回示範角色</button>}
+      </section>
+
+      <section className="panel-section lighting-section" aria-labelledby="stage-settings-heading">
+        <h2 id="stage-settings-heading">舞台設定</h2>
+        <div className="scene-options" aria-label="選擇場景">
+          {SCENES.map((item) => (
+            <button key={item.id} className={`scene-option${scene === item.id ? ' is-selected' : ''}`} type="button" aria-pressed={scene === item.id} onClick={() => onScene(item.id)}>
+              <span className={`scene-swatch scene-swatch--${item.id}`} aria-hidden="true" />
+              <span><strong>{item.name}</strong><small>{item.description}</small></span>
+            </button>
+          ))}
+        </div>
+
+        <div className="segmented-control lighting-mode" aria-label="角色色彩">
+          <button type="button" className={!lighting.silhouette ? 'is-active' : ''} aria-pressed={!lighting.silhouette} onClick={() => onLighting({ silhouette: false })}>彩色皮影</button>
+          <button type="button" className={lighting.silhouette ? 'is-active' : ''} aria-pressed={lighting.silhouette} onClick={() => onLighting({ silhouette: true })}>黑色剪影</button>
+        </div>
+
+        <label className="range-field">
+          <span>燈光亮度</span>
+          <input type="range" min="35" max="100" value={lighting.intensity} onChange={(event) => onLighting({ intensity: Number(event.target.value) })} />
+          <output>{lighting.intensity}%</output>
+        </label>
+        <label className="range-field">
+          <span>影子柔和度</span>
+          <input type="range" min="0" max="100" value={lighting.softness} onChange={(event) => onLighting({ softness: Number(event.target.value) })} />
+          <output>{lighting.softness}%</output>
+        </label>
+        <button className="button button--quiet reset-position-button" type="button" onClick={onResetPositions}>角色回到中間</button>
+      </section>
+    </aside>
+  )
+}

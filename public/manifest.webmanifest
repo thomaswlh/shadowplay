@@ -1,0 +1,11 @@
+{
+  "name": "ShadowPlay 皮影小戲台",
+  "short_name": "皮影小戲台",
+  "description": "讓孩子親手做的皮影，登上數位戲台。",
+  "lang": "zh-Hant",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17120f",
+  "theme_color": "#211812"
+}

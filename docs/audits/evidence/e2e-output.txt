@@ -1,0 +1,73 @@
+
+> shadowplay@0.1.0 test:e2e
+> playwright test --output=docs/audits/evidence/e2e-results
+
+
+Running 5 tests using 1 worker
+
+  ✘  1 tests/theatre.spec.ts:158:1 › desktop performance controls, independent dragging, undo, and recovery (10.7s)
+  ✘  2 tests/theatre.spec.ts:221:1 › photo import, imperfect cleanup, brush repair, original preservation, and reload (858ms)
+  ✓  3 tests/theatre.spec.ts:306:1 › presentation keeps performance controls and exits cleanly (669ms)
+  ✓  4 tests/theatre.spec.ts:335:3 › mobile › reflows without overflow and keeps touch targets usable (462ms)
+  ✓  5 tests/theatre.spec.ts:363:1 › production app reloads and performs from cache without network (404ms)
+
+
+  1) tests/theatre.spec.ts:158:1 › desktop performance controls, independent dragging, undo, and recovery 
+
+    Error: Timeout 10000ms exceeded while waiting on the predicate
+
+      171 |   await page.mouse.move(startX + 100 / 1200 * box!.width, startY - 60 / 750 * box!.height, { steps: 12 })
+      172 |   await page.mouse.up()
+    > 173 |   await expect.poll(async () => (await readProject(page)).puppets[0].x).toBeCloseTo(510, 0)
+          |                                                                         ^
+      174 |   const moved = await readProject(page)
+      175 |   expect(moved.puppets[0].y).toBeCloseTo(365, 0)
+      176 |   expect(moved.puppets[1].x).toBe(745)
+        at /Users/thomaswu/Workspace/shadowplay/tests/theatre.spec.ts:173:73
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Cannot read properties of undefined (reading 'scene')",
+    + ]
+
+       9 |     page.on('pageerror', (error) => errors.push(error.message))
+      10 |     await use(errors)
+    > 11 |     expect(errors).toEqual([])
+         |                    ^
+      12 |   }, { auto: true }],
+      13 | })
+      14 |
+        at Object.base.extend.consoleErrors.auto (/Users/thomaswu/Workspace/shadowplay/tests/theatre.spec.ts:11:20)
+
+    Error Context: docs/audits/evidence/e2e-results/theatre-desktop-performanc-6e1b4--dragging-undo-and-recovery/error-context.md
+
+  2) tests/theatre.spec.ts:221:1 › photo import, imperfect cleanup, brush repair, original preservation, and reload 
+
+    Error: locator.fill: Error: strict mode violation: getByRole('textbox', { name: '角色名字' }) resolved to 2 elements:
+        1) <input maxlength="24" value="小赤龍（示範）"/> aka getByRole('complementary', { name: '演出準備' }).getByRole('textbox', { name: '角色名字' })
+        2) <input value="孩子的恐龍" maxlength="24" placeholder="例如：我的恐龍"/> aka getByPlaceholder('例如：我的恐龍')
+
+    Call log:
+      - waiting for getByRole('textbox', { name: '角色名字' })
+
+
+      258 |   await page.keyboard.press('End')
+      259 |   await page.getByRole('button', { name: '重新去背' }).click()
+    > 260 |   await page.getByRole('textbox', { name: '角色名字' }).fill('孩子的恐龍')
+          |                                                     ^
+      261 |   await page.getByRole('button', { name: '放上舞台' }).click()
+      262 |   await expect(page.getByRole('button', { name: /孩子的恐龍 第/ })).toBeVisible()
+      263 |   await expect(page.getByRole('listitem')).toHaveCount(4)
+        at /Users/thomaswu/Workspace/shadowplay/tests/theatre.spec.ts:260:53
+
+    Error Context: docs/audits/evidence/e2e-results/theatre-photo-import-imper-c6480-nal-preservation-and-reload/error-context.md
+
+  2 failed
+    tests/theatre.spec.ts:158:1 › desktop performance controls, independent dragging, undo, and recovery 
+    tests/theatre.spec.ts:221:1 › photo import, imperfect cleanup, brush repair, original preservation, and reload 
+  3 passed (14.5s)

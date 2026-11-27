@@ -1,0 +1,272 @@
+[
+  {
+    "0": {
+      "name": "小赤龍（示範）",
+      "x": 410,
+      "y": 425,
+      "scale": 0.83,
+      "rotation": 0
+    },
+    "1": {
+      "name": "月兔（示範）",
+      "x": 745,
+      "y": 438,
+      "scale": 0.76,
+      "rotation": 0
+    },
+    "2": {
+      "name": "會跳舞的花（示範）",
+      "x": 605,
+      "y": 552,
+      "scale": 0.58,
+      "rotation": 0
+    },
+    "name": "initial-transforms"
+  },
+  {
+    "name": "independent-drag",
+    "first": {
+      "x": 510,
+      "y": 364.9999460462707
+    },
+    "second": {
+      "x": 745,
+      "y": 438
+    },
+    "dragDelta": {
+      "x": 100,
+      "y": -60.00005395372932
+    },
+    "expectedDelta": {
+      "x": 100,
+      "y": -60
+    },
+    "note": "The grabbed point is offset from the puppet center, so final center x is 510 rather than pointer x=530."
+  },
+  {
+    "name": "undo-drag",
+    "first": {
+      "x": 410,
+      "y": 425
+    }
+  },
+  {
+    "name": "keyboard-nudge",
+    "x": 424,
+    "expected": 424,
+    "note": "Undo restores x=410; ArrowRight adds 12 and Shift+ArrowRight adds 2"
+  },
+  {
+    "name": "jump-target-isolation",
+    "changedPixelsByPuppetAndSample": [
+      [
+        155105,
+        131661,
+        209628
+      ],
+      [
+        188436,
+        157925,
+        230592
+      ],
+      [
+        201776,
+        170125,
+        236910
+      ],
+      [
+        202279,
+        170609,
+        237158
+      ],
+      [
+        189806,
+        159335,
+        231401
+      ]
+    ],
+    "interpretation": "Nonzero changes in puppet 2 and 3 regions while puppet 1 is selected demonstrate cast-wide animation."
+  },
+  {
+    "name": "fullscreen-entry",
+    "fullscreen": true,
+    "presentation": 1
+  },
+  {
+    "name": "fullscreen-escape",
+    "fullscreen": false,
+    "presentation": 0
+  },
+  {
+    "name": "quick-refresh-persistence",
+    "statusBeforeReload": "正在儲存…",
+    "persistedScene": "traditional",
+    "persistedBrightness": 76,
+    "expectedScene": "storybook",
+    "expectedBrightness": 45
+  },
+  {
+    "name": "image-processing-and-manual-correction",
+    "autoMetrics": {
+      "width": 900,
+      "height": 700,
+      "opaque": 275043,
+      "translucent": 24529,
+      "darkOpaque": 21220,
+      "lightOpaque": 0,
+      "corners": [
+        [
+          173,
+          184,
+          180,
+          255
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          18,
+          36,
+          44,
+          70
+        ]
+      ]
+    },
+    "darkBackgroundMetrics": {
+      "width": 900,
+      "height": 700,
+      "opaque": 249212,
+      "translucent": 19599,
+      "darkOpaque": 14310,
+      "lightOpaque": 0,
+      "corners": [
+        [
+          173,
+          184,
+          180,
+          255
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          17,
+          35,
+          46,
+          44
+        ]
+      ]
+    },
+    "brushChangedPixels": true,
+    "brushUndoEnabled": true,
+    "brushUndoRestoredExactPreview": true,
+    "originalPreviewDiffersFromProcessed": true
+  },
+  {
+    "name": "original-artwork-byte-preservation",
+    "expectedPhotoHash": "d0fd5d5f573899b31a62ec45626f54f684bf3904506abe9adbccf9e58b2439dd",
+    "hashes": [
+      {
+        "name": "小赤龍（示範）",
+        "original": "3f9b2b48f77ee527bceb375527f7ed7d98d86e8b45b9231ee3e1e745298d956b",
+        "processed": "3f9b2b48f77ee527bceb375527f7ed7d98d86e8b45b9231ee3e1e745298d956b"
+      },
+      {
+        "name": "月兔（示範）",
+        "original": "176015dbc9e59f85f44f7f60b8bf69dd2553c193af66f846a0198953e4b542bf",
+        "processed": "176015dbc9e59f85f44f7f60b8bf69dd2553c193af66f846a0198953e4b542bf"
+      },
+      {
+        "name": "會跳舞的花（示範）",
+        "original": "47cdaeabf4d0731db0a1e093957e1a3e319148dfea335db91bccd12ab063dd8e",
+        "processed": "47cdaeabf4d0731db0a1e093957e1a3e319148dfea335db91bccd12ab063dd8e"
+      },
+      {
+        "name": "小狐狸（審核用）",
+        "original": "d0fd5d5f573899b31a62ec45626f54f684bf3904506abe9adbccf9e58b2439dd",
+        "processed": "f0ce2a41a550dcd28319c68c4b80c46e1302f3007678511cdff9eaf01a6ec539"
+      }
+    ],
+    "exactOriginalMatch": true
+  },
+  {
+    "name": "warm-offline-production",
+    "cacheInfo": {
+      "controller": true,
+      "caches": [
+        {
+          "key": "shadowplay-v1",
+          "requests": [
+            "http://127.0.0.1:4173/",
+            "http://127.0.0.1:4173/index.html",
+            "http://127.0.0.1:4173/manifest.webmanifest",
+            "http://127.0.0.1:4173/favicon.svg",
+            "http://127.0.0.1:4173/examples/dragon.svg",
+            "http://127.0.0.1:4173/examples/rabbit.svg",
+            "http://127.0.0.1:4173/examples/flower.svg",
+            "http://127.0.0.1:4173/assets/index-BwFO11G7.js",
+            "http://127.0.0.1:4173/assets/index-DGrdSPP0.css"
+          ]
+        }
+      ]
+    },
+    "externalRequests": [],
+    "offlineErrors": [],
+    "scene": "月夜山林",
+    "importedOffline": 1,
+    "presentation": 1
+  },
+  {
+    "name": "storage-failure-ui-and-retry",
+    "alerts": [
+      "作品暫時無法儲存，請勿關閉頁面。可先下載原圖保留。\n再試一次"
+    ],
+    "saveStatus": [
+      "儲存需要處理"
+    ],
+    "retryRecovered": true,
+    "statusAfterRetry": [
+      "作品已存在這台電腦"
+    ],
+    "failureErrors": []
+  },
+  {
+    "name": "transient-indexeddb-open-failure",
+    "initialAlert": "無法開啟本機作品儲存。",
+    "afterExampleFallback": {
+      "alerts": [
+        "作品暫時無法儲存，請勿關閉頁面。可先下載原圖保留。\n再試一次"
+      ],
+      "saveStatus": [
+        "儲存需要處理"
+      ]
+    },
+    "reloadRecovered": true,
+    "reloadStatus": [
+      "作品已存在這台電腦"
+    ],
+    "openFailureErrors": []
+  },
+  {
+    "name": "page-errors",
+    "errors": []
+  }
+]

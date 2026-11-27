@@ -12,6 +12,7 @@ import { HelpDialog } from './components/HelpDialog'
 import { ImportDialog } from './components/ImportDialog'
 import { Modal } from './components/Modal'
 import { TheatreStage, type ActionRequest } from './components/TheatreStage'
+import { MagicTheatre } from './components/MagicTheatre'
 
 type Dialog = 'import' | 'help' | 'delete' | 'reset' | 'restore' | null
 type SaveStatus = 'saved' | 'saving' | 'error'
@@ -37,6 +38,7 @@ export default function App() {
   const [pendingBackup, setPendingBackup] = useState<TheatreProject | null>(null)
   const [presentation, setPresentation] = useState(false)
   const [presentationControls, setPresentationControls] = useState(true)
+  const [experience, setExperience] = useState<'manual' | 'magic'>('manual')
   const [lastCreativeScene, setLastCreativeScene] = useState<SceneId>('moonlight')
   const { assets, error: assetError } = usePuppetAssets(project?.puppets ?? EMPTY_PUPPETS)
 
@@ -385,6 +387,21 @@ export default function App() {
   const currentScene = SCENES.find((scene) => scene.id === project.scene)!
   const visiblePuppets = project.puppets.filter((puppet) => puppet.visible)
 
+  if (experience === 'magic') {
+    return (
+      <MagicTheatre
+        project={project}
+        assets={assets}
+        assetError={assetError}
+        onBack={() => setExperience('manual')}
+        onAdd={() => {
+          setExperience('manual')
+          setDialog('import')
+        }}
+      />
+    )
+  }
+
   if (presentation) {
     return (
       <main className="presentation-mode">
@@ -446,6 +463,10 @@ export default function App() {
         <nav className="mode-switch" aria-label="切換演出風格">
           <button type="button" className={project.scene === 'traditional' ? 'is-active' : ''} aria-pressed={project.scene === 'traditional'} onClick={() => changeScene('traditional')}>皮影戲</button>
           <button type="button" className={project.scene !== 'traditional' ? 'is-active' : ''} aria-pressed={project.scene !== 'traditional'} onClick={() => changeScene(lastCreativeScene)}>奇想世界</button>
+          <button type="button" onClick={() => {
+            setPresentation(false)
+            setExperience('magic')
+          }}>AI 魔法劇場</button>
         </nav>
         <div className="header-actions">
           <button className="button button--quiet" type="button" onClick={undo} disabled={historyCount === 0}>復原</button>

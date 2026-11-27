@@ -9,6 +9,12 @@ export interface ActionRequest {
   nonce: number
 }
 
+export interface ActionFrame {
+  puppetId: string
+  type: PuppetAction
+  progress: number
+}
+
 interface TheatreStageProps {
   puppets: Puppet[]
   assets: Record<string, PuppetAsset>
@@ -17,6 +23,7 @@ interface TheatreStageProps {
   scene: SceneId
   lighting: LightingSettings
   actionRequest: ActionRequest | null
+  actionFrame?: ActionFrame | null
   interactive?: boolean
   onActionComplete: (nonce: number) => void
   onSelect: (id: string) => void
@@ -43,6 +50,7 @@ export function TheatreStage({
   scene,
   lighting,
   actionRequest,
+  actionFrame,
   interactive = true,
   onActionComplete,
   onSelect,
@@ -56,9 +64,12 @@ export function TheatreStage({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drag = useRef<DragState | null>(null)
   const [dragging, setDragging] = useState(false)
-  const [actionFrame, setActionFrame] = useState<{ puppetId: string; type: PuppetAction; progress: number } | null>(null)
+  const [localActionFrame, setLocalActionFrame] = useState<ActionFrame | null>(null)
+  const renderedActionFrame = actionFrame !== undefined
+    ? actionFrame
+    : localActionFrame?.puppetId === actionRequest?.puppetId ? localActionFrame : null
 
-  const draw = useCallback((frame = actionFrame?.puppetId === actionRequest?.puppetId ? actionFrame : null) => {
+  const draw = useCallback((frame = renderedActionFrame) => {
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
     if (!canvas || !context) return
@@ -69,16 +80,16 @@ export function TheatreStage({
     }
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
     renderTheatre(context, scene, lighting, puppets, assets, selectedId, frame)
-  }, [actionFrame, actionRequest?.puppetId, assets, lighting, puppets, scene, selectedId])
+  }, [renderedActionFrame, assets, lighting, puppets, scene, selectedId])
 
   useEffect(() => {
     draw()
   }, [draw])
 
   useEffect(() => {
-    if (!actionRequest) return
+    if (!actionRequest || actionFrame !== undefined) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setActionFrame(null)
+      setLocalActionFrame(null)
       draw()
       onActionComplete(actionRequest.nonce)
       return
@@ -89,10 +100,10 @@ export function TheatreStage({
     const duration = actionRequest.type === 'jump' ? 720 : 620
     const animate = (now: number) => {
       const progress = Math.min(1, (now - startedAt) / duration)
-      setActionFrame({ puppetId: actionRequest.puppetId, type: actionRequest.type, progress })
+      setLocalActionFrame({ puppetId: actionRequest.puppetId, type: actionRequest.type, progress })
       if (progress < 1) animationFrame = requestAnimationFrame(animate)
       else {
-        setActionFrame(null)
+        setLocalActionFrame(null)
         onActionComplete(actionRequest.nonce)
       }
     }
@@ -181,9 +192,9 @@ export function TheatreStage({
         className="theatre-canvas"
         width={STAGE_WIDTH}
         height={STAGE_HEIGHT}
-        tabIndex={0}
-        role="application"
-        aria-label="皮影舞台。拖動角色表演，方向鍵移動，加減鍵縮放，R 旋轉，F 翻面，J 跳躍，W 搖晃。"
+        tabIndex={interactive ? 0 : -1}
+        role={interactive ? 'application' : 'img'}
+        aria-label={interactive ? '皮影舞台。拖動角色表演，方向鍵移動，加減鍵縮放，R 旋轉，F 翻面，J 跳躍，W 搖晃。' : '皮影戲舞台，正在呈現故事中的角色與場景。'}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={stopDragging}

@@ -1,0 +1,68 @@
+{
+  "startedAt": "2026-11-27T11:28:36.544Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "browser": "Google Chrome 157.0.8103.79",
+  "fixture": "synthetic 900x700 puppet photograph",
+  "steps": [
+    {
+      "name": "production stage loads with external requests blocked",
+      "status": "passed",
+      "durationMs": 352,
+      "detail": {
+        "puppets": 3
+      }
+    },
+    {
+      "name": "import correction tools and preview",
+      "status": "passed",
+      "durationMs": 712,
+      "detail": {
+        "crop": "900 -> 720 -> 900",
+        "sampledBackground": true,
+        "projectionPreview": true
+      }
+    },
+    {
+      "name": "place puppet and download portable backup",
+      "status": "passed",
+      "durationMs": 221,
+      "detail": {
+        "importMs": 102,
+        "backupFormat": "shadowplay-project",
+        "puppets": 4
+      }
+    },
+    {
+      "name": "restore backup after changing the stage",
+      "status": "passed",
+      "durationMs": 113,
+      "detail": {
+        "restoredScene": "traditional",
+        "puppets": 4
+      }
+    },
+    {
+      "name": "presentation controls and clean exit",
+      "status": "passed",
+      "durationMs": 117,
+      "detail": {
+        "entered": true,
+        "silhouetteToggled": true,
+        "exited": true
+      }
+    },
+    {
+      "name": "immediate refresh preserves a stage edit",
+      "status": "passed",
+      "durationMs": 126,
+      "detail": {
+        "beforeX": 380,
+        "afterX": 420.89285714285717
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "externalRequests": [],
+  "status": "passed",
+  "finishedAt": "2026-11-27T11:28:38.186Z"
+}

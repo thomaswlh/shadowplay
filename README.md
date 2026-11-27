@@ -2,7 +2,7 @@
 
 ShadowPlay 是供一位 6–12 歲兒童與大學生志工共同操作的本機數位皮影舞台。它保留孩子親手製作的素材，提供圖片去背、手動修補、多角色表演、燈光與剪影控制，以及可攜帶的整份作品備份。
 
-目前狀態為 **Phase 2 穩定化候選版本**。自動化瀏覽器演練已通過，但正式工作坊仍需以真實透明塑膠作品、實際 MacBook、投影機與場地燈光完成演練；不得把合成圖片測試視為無條件可用證明。
+目前狀態為 **Phase 3 實驗性候選版本**，保留 Phase 2 的可回復 release checkpoint。自動化瀏覽器演練已通過，但正式工作坊仍需以真實透明塑膠作品、實際 MacBook、投影機、系統中文聲音與場地燈光完成演練；不得把合成圖片測試視為無條件可用證明。
 
 ## 主要功能
 
@@ -15,10 +15,14 @@ ShadowPlay 是供一位 6–12 歲兒童與大學生志工共同操作的本機�
 - 全螢幕演出模式與鍵盤操作。
 - IndexedDB 本機保存、輕量舞台狀態立即復原、整份 JSON 備份與還原。
 - 單一角色圖片損壞時，其他角色仍可載入與演出。
+- 第三種「AI 魔法劇場」：選擇現有角色、產生明確標示為離線草稿的故事、編輯台詞，或以外部 AI 的嚴格 JSON 匯入後本機播放。
+- 1–3 分鐘的進場、移動、跳躍、搖晃、對話、旁白、換景與燈光演出；支援暫停、重播、離開、全螢幕與字幕。
+- 可選的繁體中文系統朗讀；沒有合適聲音時自動以字幕理解，不會改用非中文預設聲音。
+- 演出使用暫時舞台狀態，不改動已保存作品；準備好的故事 JSON 可離線重播。
 
 ## 執行環境
 
-- Node.js 22 或 24；本次驗證使用 Node.js 22.23.3、npm 10.9.9。
+- Node.js 22 或 24；本次 Phase 3 驗證使用 Node.js 24.18.0。
 - Chromium 瀏覽器；本次驗證使用 Google Chrome 157。
 - 不需要另行架設資料庫、雲端服務、API 金鑤或外部網路。
 
@@ -51,7 +55,7 @@ npm run dev
 - 啟動時只會移除舊版 `/sw.js` 與 `shadowplay-` 快取，不會刪除 IndexedDB 或其他網站快取。
 - 請固定使用同一個 Chrome 個人資料、網址與 port；更換其中任一項可能看到不同的本機作品。
 
-完整操作與緊急恢復流程請見 [工作坊操作手冊](docs/workshop-operator-guide.md)。
+完整操作與緊急恢復流程請見 [工作坊操作手冊](docs/workshop-operator-guide.md)。Phase 3 的需求、安全邊界、驗證與 Phase 2 回退方式見 [AI 魔法劇場報告](docs/audits/shadowplay-phase-3-ai-magic-theatre.md)。
 
 ## 驗證
 
@@ -88,9 +92,15 @@ npm run rehearse
 - localStorage 無法在 IndexedDB 寫入完成前保存新加入作品的圖片內容。
 - 每次拖曳都會立即啟動 IndexedDB 寫入；目標 workshop 筆電的長時間效能仍待實測。
 - 目前沒有伺服器停止後的離線重新載入保證。
+- Phase 3 沒有內建即時 AI 生成、API 金鑰或 artwork 上傳；「編一個故事草稿」是規則式本機草稿，不是 AI 生成證明。
+- 外部 AI 需由志工另行使用既有服務，可能受其費用、條款與網路政策約束；本專案不會自動上傳角色圖片或發出 AI 請求。
+- AI 匯入只接受有界的 `shadowplay-performance` JSON，不執行 HTML、JavaScript、URL、SSML 或任意表達式；內容仍須人工閱讀是否適合兒童。
+- 系統朗讀取決於作業系統已安裝的繁體中文聲音；聲音清單可能延遲出現，部分聲音可能需要網路。
+- 故事 JSON 與整份作品備份是不同檔案；故事不會自動併入 Phase 2 作品備份。
 
 ## 文件
 
 - [工作坊操作手冊](docs/workshop-operator-guide.md)
+- [Phase 3 AI 魔法劇場報告](docs/audits/shadowplay-phase-3-ai-magic-theatre.md)
 - [Phase 2 穩定化報告](docs/audits/shadowplay-phase-2-stabilization.md)
 - [原始實作稽核](docs/audits/shadowplay-implementation-audit.md)

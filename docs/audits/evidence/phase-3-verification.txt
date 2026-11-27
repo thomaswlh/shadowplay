@@ -1,0 +1,62 @@
+
+> shadowplay@0.2.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 34 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.68 kB │ gzip:  0.43 kB
+dist/assets/index-CDAcrZet.css   30.07 kB │ gzip:  6.74 kB
+dist/assets/index-GgDq721S.js   315.18 kB │ gzip: 99.35 kB
+
+✓ built in 118ms
+
+> shadowplay@0.2.0 test
+> vitest run src
+
+
+ RUN  v5.1.2 /Users/thomaswu/Workspace/shadowplay
+
+ ✓ src/lib/storage.test.ts (1 test) 4ms
+ ✓ src/lib/stageMath.test.ts (7 tests) 4ms
+ ✓ src/lib/performancePlayback.test.ts (2 tests) 4ms
+ ✓ src/lib/projectBackup.test.ts (4 tests) 9ms
+ ✓ src/lib/performance.test.ts (9 tests) 14ms
+ ✓ src/lib/imageProcessing.test.ts (8 tests) 17ms
+
+ Test Files  6 passed (6)
+      Tests  31 passed (31)
+   Start at  19:27:53
+   Duration  172ms (import 36%, tests 25%, transform 22%, worker 15%, environment 1%)
+
+
+> shadowplay@0.2.0 test:e2e
+> playwright test
+
+[WebServer] (node:12540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:12605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:12641) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/magic-theatre.spec.ts:90:1 › prepares, edits, validates, and controls a story without changing the saved project (3.1s)
+  ✓   2 tests/magic-theatre.spec.ts:177:1 › supports keyboard playback, narration fallback, and fullscreen controls (923ms)
+  ✓   3 tests/magic-theatre.spec.ts:213:1 › offers a recoverable empty state and routes to artwork import (863ms)
+  ✓   4 tests/magic-theatre.spec.ts:231:1 › production plays an imported prepared story to completion with external internet blocked (12.2s)
+  ✓   5 tests/magic-theatre.spec.ts:273:3 › mobile magic theatre › reflows preparation, import, and playback without overflow (1.2s)
+  ✓   6 tests/theatre.spec.ts:165:1 › desktop performance controls, independent dragging, undo, and recovery (1.8s)
+  ✓   7 tests/theatre.spec.ts:241:1 › photo import, imperfect cleanup, brush repair, original preservation, and reload (2.5s)
+  ✓   8 tests/theatre.spec.ts:335:1 › import crop, broad mask, sampled background, and projection preview are reversible (1.3s)
+  ✓   9 tests/theatre.spec.ts:375:1 › presentation keeps performance controls and exits cleanly (2.1s)
+  ✓  10 tests/theatre.spec.ts:413:3 › mobile › reflows without overflow and keeps touch targets usable (700ms)
+  ✓  11 tests/theatre.spec.ts:441:1 › one unreadable puppet does not block the remaining cast (533ms)
+  ✓  12 tests/theatre.spec.ts:470:1 › portable project backup restores artwork and stage settings (599ms)
+  ✓  13 tests/theatre.spec.ts:491:1 › production app performs with external internet blocked and local server available (609ms)
+  ✓  14 tests/theatre.spec.ts:514:1 › production startup removes only legacy ShadowPlay workers and caches (368ms)
+
+  14 passed (30.6s)

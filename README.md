@@ -2,7 +2,7 @@
 
 ShadowPlay 是供一位 6–12 歲兒童與大學生志工共同操作的本機數位皮影舞台。它保留孩子親手製作的素材，提供圖片去背、手動修補、多角色表演、燈光與剪影控制，以及可攜帶的整份作品備份。
 
-目前狀態為 **Phase 3.1 精修候選版本**，保留 Phase 2 與 Phase 3 的可回復 release checkpoint。48 項單元測試、20 項瀏覽器測試與 production build 已通過，但正式工作坊仍需以真實透明塑膠作品、實際 MacBook、投影機、系統中文聲音與場地燈光完成演練；不得把合成圖片測試視為無條件可用證明。
+目前狀態為 **Phase 3.2 舞台構圖候選版本**，保留 Phase 2、Phase 3 與 Phase 3.1 的可回復 release checkpoint。64 項單元測試、22 項瀏覽器測試與 production build 已通過，但正式工作坊仍需以真實透明塑膠作品、實際 MacBook、投影機、系統中文聲音與場地燈光完成演練；不得把合成圖片測試視為無條件可用證明。
 
 ## 主要功能
 
@@ -16,8 +16,9 @@ ShadowPlay 是供一位 6–12 歲兒童與大學生志工共同操作的本機�
 - IndexedDB 本機保存、輕量舞台狀態立即復原、含自訂背景的整份 JSON 備份與還原。
 - 單一角色或背景圖片損壞時，其他素材仍可載入與演出。
 - 第三種「AI 魔法劇場」：選擇現有角色、產生明確標示為本機草稿的故事、編輯台詞，或以外部 AI 的嚴格 JSON 匯入後本機播放。
-- 進場、移動、跳躍、搖晃、對話、旁白、換景與燈光演出；不設固定角色數、故事總長或台詞字數上限，保留檔案與單段時間等資源防護。
-- 可選的繁體中文系統朗讀、旁白與角色聲音選擇、依朗讀完成才換段的字幕優先播放，以及可開關的角色台詞框。
+- 進場、移動、跳躍、搖晃、對話、旁白、換景與燈光演出；故事 JSON、角色數、指令數、台詞字數、總時長與單段時長不設固定創意上限，保留有限時間與瀏覽器資源防護。
+- 可為作品標記角色、道具或布景用途；魔法演出可調整座標、大小與圖層，並以實際圖片尺寸協助安排初始位置。
+- 會避開說話者與附近素材的台詞框、四行摘要與完整底部字幕，以及可單獨開關的台詞框。
 - 演出使用暫時舞台狀態，不改動已保存作品；準備好的故事 JSON 可離線重播。
 
 ## 執行環境
@@ -55,7 +56,7 @@ npm run dev
 - 啟動時只會移除舊版 `/sw.js` 與 `shadowplay-` 快取，不會刪除 IndexedDB 或其他網站快取。
 - 請固定使用同一個 Chrome 個人資料、網址與 port；更換其中任一項可能看到不同的本機作品。
 
-完整操作與緊急恢復流程請見 [工作坊操作手冊](docs/workshop-operator-guide.md)。Phase 3.1 的修正、驗證範圍、未完成項目與 Phase 2 回退方式見 [精修報告](docs/audits/shadowplay-phase-3-1-refinement.md)。Phase 3 的原始需求與實作紀錄見 [AI 魔法劇場報告](docs/audits/shadowplay-phase-3-ai-magic-theatre.md)。
+完整操作與緊急恢復流程請見 [工作坊操作手冊](docs/workshop-operator-guide.md)。Phase 3.2 的舞台構圖、播放限制移除、驗證範圍與未完成項目見 [舞台構圖精修報告](docs/audits/shadowplay-phase-3-2-stage-refinement.md)。Phase 3.1 的修正與 Phase 2 回退方式見 [精修報告](docs/audits/shadowplay-phase-3-1-refinement.md)，Phase 3 的原始需求與實作紀錄見 [AI 魔法劇場報告](docs/audits/shadowplay-phase-3-ai-magic-theatre.md)。
 
 ## 驗證
 
@@ -86,7 +87,7 @@ npm run rehearse
 ## 已知限制
 
 - 自動去背無法可靠處理所有透明塑膠、反光、陰影、控制桿或複雜背景；手動修補與事前準備仍是必要能力。
-- 匯入上限為 25 MB、40 MP；處理圖最長邊為 1600 px。自訂背景最多 30 張，作為本機操作與備份大小的實務防護。
+- 匯入上限為 25 MB、40 MP；處理圖最長邊為 1600 px。自訂背景不設固定張數，但整份作品備份保留 150 MB、單張備份圖片 30 MB 的技術防護；實際容量仍受裝置記憶體與儲存空間限制。
 - 舞台預覽只是近似模擬，不能取代實體投影機與燈光測試。
 - 沒有關節、肢體或控制桿模擬；跳躍與搖晃是整隻角色的剛體動作。
 - localStorage 無法在 IndexedDB 寫入完成前保存新加入作品的圖片內容。
@@ -94,13 +95,14 @@ npm run rehearse
 - 目前沒有伺服器停止後的離線重新載入保證。
 - Phase 3 沒有內建即時 AI 生成、API 金鑰或 artwork 上傳；「編一個故事草稿」是規則式本機草稿，不是 AI 生成證明。
 - 外部 AI 需由志工另行使用既有服務，可能受其費用、條款與網路政策約束；本專案不會自動上傳角色圖片或發出 AI 請求。
-- AI 匯入只接受 `shadowplay-performance` JSON。檔案上限為 512 KB，單段旁白或台詞最長 600 秒；不執行 HTML、JavaScript、URL、SSML 或任意表達式，程式碼樣式文字只作為 inert text 顯示。內容仍須人工閱讀是否適合兒童。
+- AI 匯入只接受 `shadowplay-performance` JSON，不設 512 KB 檔案、600 秒單段或固定總時長上限；仍會拒絕格式錯誤、不存在角色、無效場景／動作、非有限或負數時間，以及超過安全整數可精確表示的總時間。故事仍受瀏覽器記憶體與執行資源限制，不執行 HTML、JavaScript、URL、SSML 或任意表達式，程式碼樣式文字只作為 inert text 顯示。內容仍須人工閱讀是否適合兒童。
 - 系統朗讀取決於作業系統已安裝的繁體中文聲音；聲音清單可能延遲出現，部分聲音可能需要網路。
 - 故事 JSON 與整份作品備份是不同檔案；故事不會自動併入 Phase 2 作品備份。
 
 ## 文件
 
 - [工作坊操作手冊](docs/workshop-operator-guide.md)
+- [Phase 3.2 舞台構圖精修報告](docs/audits/shadowplay-phase-3-2-stage-refinement.md)
 - [Phase 3.1 精修報告](docs/audits/shadowplay-phase-3-1-refinement.md)
 - [Phase 3 AI 魔法劇場報告](docs/audits/shadowplay-phase-3-ai-magic-theatre.md)
 - [Phase 2 穩定化報告](docs/audits/shadowplay-phase-2-stabilization.md)

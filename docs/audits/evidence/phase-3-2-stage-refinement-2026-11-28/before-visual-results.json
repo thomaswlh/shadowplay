@@ -1,0 +1,17 @@
+{
+  "mode": "before",
+  "ids": [
+    "example-1",
+    "example-2",
+    "example-3",
+    "prop-tree",
+    "prop-bridge",
+    "prop-chest"
+  ],
+  "paused": "4.6699",
+  "stillPaused": "4.6699",
+  "resumed": true,
+  "restarted": true,
+  "exited": true,
+  "errors": []
+}

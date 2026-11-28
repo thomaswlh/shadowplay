@@ -242,6 +242,7 @@ export function createStoryDraft(puppets: Puppet[], idea: string, variation = 0,
   cast.forEach((entry, index) => {
     cues.push({ kind: 'enter', puppetId: entry.id, ...positions[index], from: index % 2 === 0 ? 'left' as const : 'right' as const, duration: 1.2 })
   })
+  const firstPosition = positions[cast.findIndex((entry) => entry.id === first.id)]
   const openingLine = second ? `我準備好了！我們一起實現「${premise}」吧。` : `我準備好了！我要去實現「${premise}」！`
   const obstacleLine = `${variant.obstacle}。${second ? `${second.name}說：「別怕，我們一起想辦法！」` : `${first.name}說：「我可以再試一次！」`}`
   const solution = second ? variant.solution : variant.soloSolution
@@ -251,7 +252,7 @@ export function createStoryDraft(puppets: Puppet[], idea: string, variation = 0,
   cues.push(
     { kind: 'say', puppetId: first.id, text: openingLine, duration: speechDuration(openingLine) },
     { kind: 'narrate', text: obstacleLine, duration: speechDuration(obstacleLine) },
-    { kind: 'move', puppetId: first.id, x: Math.min(960, positions[0].x + 120), y: Math.max(160, positions[0].y - 35), duration: 2.2 },
+    { kind: 'move', puppetId: first.id, x: Math.min(960, firstPosition.x + 120), y: Math.max(160, firstPosition.y - 35), duration: 2.2 },
     { kind: 'action', puppetId: first.id, action: 'jump', duration: 0.8 },
     { kind: 'narrate', text: discoveryLine, duration: speechDuration(discoveryLine) },
     { kind: 'say', puppetId: last.id, text: treasureLine, duration: speechDuration(treasureLine) },
@@ -357,7 +358,7 @@ export function buildStoryPrompt(performance: Performance, idea: string, backgro
 ${continuing ? '請延續目前故事，承接結尾後發展新冒險，不要重複整篇。\n' : ''}目前故事名稱：${performance.title}
 可用角色與素材：${performance.cast.map((entry) => {
     const asset = assets[entry.id]
-    const dimensions = asset ? `；原圖 ${asset.image.naturalWidth}×${asset.image.naturalHeight} px` : ''
+    const dimensions = asset ? `；目前圖片 ${asset.image.naturalWidth}×${asset.image.naturalHeight} px` : ''
     return `${entry.name} (id: ${entry.id}, role: ${entry.role}${dimensions})`
   }).join('、')}
 可用場景：${sceneList}

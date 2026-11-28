@@ -4,7 +4,7 @@
 - 工作坊：2026-11-28 下午
 - 分支：`feature/phase-3-2-stage-refinement`
 - 起點：`b0b597525df5c66fce63b1ed9d543f19d66953c4`（Phase 3.1）
-- Phase 3.2 checkpoint：`phase-3-2-workshop-rc1`
+- Phase 3.2 checkpoint：`phase-3-2-workshop-rc2`（`phase-3-2-workshop-rc1` 保留為審查前候選）
 - 既有 checkpoint：`phase-2-workshop-rc1`、`phase-3-workshop-rc1`、`phase-3-1-workshop-rc1` 均未移動
 - 設計方式：沿用胡桃木、羊皮紙、漆紅與黃銅的皮影身份；antislop mode 為 during
 - 遠端操作：沒有 push、部署、付費 API 呼叫、作品上傳或憑證變更
@@ -41,7 +41,7 @@ Phase 3.2 針對實際播放中的角色遮擋、道具擠壓、尺寸失衡、�
 導演 prompt 現在提供：
 
 - 固定 1200×750 舞台座標、可見範圍、中心點定義與建議位置。
-- 每個入選作品的角色用途與原圖像素尺寸。
+- 每個入選作品的角色用途與目前去背圖片像素尺寸。
 - `scale` 0.1–5、安全整數圖層、圖層越大越前方，以及用途預設深度。
 - 前景／中景／背景、留白、入口出口、移動目的地、互動與避免遮住說話者的構圖原則。
 - 用途不禁止道具說話或刻意重疊；孩子的原始點子仍是故事核心。
@@ -81,7 +81,8 @@ Prompt 沒有加入任意程式、表達式或新的可執行指令。
 
 - 播放前計算每段偏移與總毫秒數，避免每帧反覆累加造成精度漂移。
 - 支援 0 秒切換與超過 600 秒的單段；朗讀等待 timeout 分段重新設定，避免瀏覽器長時間 timeout 的限制。
-- 暫停會保存剩餘朗讀等待時間，繼續時重新計算 deadline。
+- 暫停會保存剩餘朗讀等待時間，繼續時重新計算 deadline；朗讀已完成或關閉時，繼續不會重新啟動逾時計時。
+- 本機草稿依首位說話角色的實際位置安排後續移動，混合角色順序不會讓角色從布景位置起步。
 - 魔法預覽在第一段對白或第一個出場前停止套用後續出場，避免預覽直接跳到空舞台。
 - 魔法播放使用暫時的 `TheatreProject`，不會寫回保存的手動位置、場景、燈光或背景。
 - 舊版故事、沒有 `role`／`layer` 的 cast、舊版進場與移動、沒有背景欄位的 version-1 整份備份仍可讀取。
@@ -107,7 +108,7 @@ Prompt 沒有加入任意程式、表達式或新的可執行指令。
 自動檢查結果：
 
 - Before：pause progress 維持 `4.6699`，resume、restart、exit 成功，無 console/page error。
-- After：pause progress 維持 `4.55`，resume、restart、exit 成功，邊界台詞、刻意重疊與角色出場檢查成功，無 console/page error。
+- After：pause progress 維持 `4.6167`，resume、restart、exit 成功，邊界台詞、刻意重疊與角色出場檢查成功，無 console/page error。
 - 長台詞框、完整底部字幕與全螢幕截圖已實際查看，不只依賴 canvas 資料變化。
 
 完整流程腳本與結果位於 `docs/audits/evidence/phase-3-2-stage-refinement-2026-11-28/`。這些是本機內建角色與合成道具的軟體證據，不是兒童真實作品或投影效果證明。
@@ -120,11 +121,11 @@ Prompt 沒有加入任意程式、表達式或新的可執行指令。
 | 實作前 `npm run build` | Pass |
 | 最終 `npm test` | Pass；7 files、64 tests |
 | 最終 `npm run build` | Pass；TypeScript noEmit 與 Vite production build |
-| 最終 `npm run test:e2e` | Pass；22 Chromium tests，48.1 秒 |
+| 最終 `npm run test:e2e` | Pass；22 Chromium tests，41.4 秒 |
 | 超過 512 KB 的有效故事 | Pass；匯入後標題與約 10:01 時長正確，下載仍超過 512 KB，長旁白逐字完整，保存作品不變 |
 | 超過 600 秒的單段 | Pass；601 秒旁白可播放，progress max 為 601 |
 | 0 秒連續切換 | Pass；scene、enter、narrate、move 可立即推進到長旁白 |
-| 長播放控制 | Pass；progress 前進、pause 穩定、resume、restart、stop/exit |
+| 長播放控制 | Pass；progress 前進、pause 穩定、resume、restart、stop/exit；已完成或關閉朗讀後 resume 不誤報逾時 |
 | 長編輯台詞 | Pass；不再以 600 秒拒絕，關閉朗讀後完整字幕可播放 |
 | 角色／道具／布景、scale、layer | Pass；單元與瀏覽器測試覆蓋 |
 | 台詞框 | Pass；四行摘要、尺寸、障礙、邊界、滯留、旋轉、開關與完整字幕 |
@@ -152,4 +153,4 @@ Prompt 沒有加入任意程式、表達式或新的可執行指令。
 4. 分別備份整份作品 JSON 與故事 JSON；故事檔本身不含圖片。
 5. 保留 Phase 2／3／3.1 tags 與實體皮影備案。
 
-Phase 3.2 使用新 checkpoint `phase-3-2-workshop-rc1`，沒有 push 或遠端部署。若要回到舊版，請在獨立 worktree 使用對應 tag，並使用原 Chrome profile、hostname、port 或 USB 中的 version-1 作品備份。
+Phase 3.2 使用新 checkpoint `phase-3-2-workshop-rc2`，沒有 push 或遠端部署；`phase-3-2-workshop-rc1` 保留為審查前候選。若要回到舊版，請在獨立 worktree 使用對應 tag，並使用原 Chrome profile、hostname、port 或 USB 中的 version-1 作品備份。

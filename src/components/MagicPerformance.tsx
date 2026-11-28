@@ -162,9 +162,11 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
     } else if (statusRef.current === 'ready') {
       beginCue(0)
     } else if (statusRef.current === 'paused') {
-      resumeNarration()
-      speechDeadline.current = window.performance.now() + speechRemaining.current
-      armSpeechTimeout(cues[cueIndexRef.current], speechDeadline.current)
+      if (!speechFinished.current) {
+        resumeNarration()
+        speechDeadline.current = window.performance.now() + speechRemaining.current
+        armSpeechTimeout(cues[cueIndexRef.current], speechDeadline.current)
+      }
     }
     updateStatus('playing')
     lastTimestamp.current = null
@@ -176,7 +178,7 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
     if (statusRef.current !== 'playing') return
     updateStatus('paused')
     cancelAnimationFrame(animationFrame.current)
-    speechRemaining.current = Math.max(0, speechDeadline.current - window.performance.now())
+    speechRemaining.current = speechFinished.current ? 0 : Math.max(0, speechDeadline.current - window.performance.now())
     clearSpeechTimeout()
     pauseNarration()
   }, [clearSpeechTimeout, pauseNarration, updateStatus])

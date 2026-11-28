@@ -116,7 +116,7 @@ test('prepares, edits, validates, and controls a story without changing the save
   await page.getByRole('button', { name: '用外部 AI 幫我編' }).click()
   const selectedPrompt = await page.getByRole('textbox', { name: 'AI 導演指引' }).inputValue()
   expect(selectedPrompt).toContain('小赤龍（示範）')
-  expect(selectedPrompt).toContain('role: character；原圖')
+  expect(selectedPrompt).toContain('role: character；目前圖片')
   expect(selectedPrompt).toContain('固定 1200×750')
   expect(selectedPrompt).not.toContain('月兔（示範）')
   expect(selectedPrompt).not.toContain('會跳舞的花（示範）')
@@ -272,7 +272,7 @@ test('waits for complete speech, preserves long narration, and renders toggleabl
     cues: [
       { kind: 'scene', scene: 'traditional', duration: 0.5 },
       { kind: 'narrate', text: longNarration, duration: 0.5 },
-      { kind: 'say', puppetId, text: '下一句台詞', duration: 0.5 },
+      { kind: 'say', puppetId, text: '下一句台詞', duration: 30 },
     ],
   }))
   await page.getByRole('button', { name: '檢查故事並開始演出' }).click()
@@ -284,6 +284,10 @@ test('waits for complete speech, preserves long narration, and renders toggleabl
 
   await page.evaluate(() => (window as unknown as { releaseMockSpeech: () => void }).releaseMockSpeech())
   await expect(page.locator('.magic-subtitle p')).toHaveText('下一句台詞')
+  await page.evaluate(() => (window as unknown as { releaseMockSpeech: () => void }).releaseMockSpeech())
+  await page.getByRole('button', { name: '暫停', exact: true }).click()
+  await page.getByRole('button', { name: '繼續', exact: true }).click()
+  await expect(page.locator('.magic-narrator-status')).not.toContainText('逾時')
   const canvas = page.locator('canvas.theatre-canvas')
   const withBubble = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
   await page.getByRole('button', { name: '隱藏台詞框' }).click()
@@ -376,6 +380,7 @@ test('advances zero-duration cues and keeps a long timeline controllable', async
   expect(await progress.getAttribute('value')).toBe(paused)
   await page.getByRole('button', { name: '繼續', exact: true }).click()
   await expect.poll(async () => Number(await progress.getAttribute('value'))).toBeGreaterThan(Number(paused))
+  await expect(page.locator('.magic-narrator-status')).not.toContainText('逾時')
   await page.getByRole('button', { name: '從頭重播' }).click()
   await expect(page.locator('.magic-subtitle p')).toHaveText('接下來是長時間的旁白。')
   await page.getByRole('button', { name: '停止並離開' }).click()

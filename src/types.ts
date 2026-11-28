@@ -2,6 +2,7 @@ export type BuiltInSceneId = 'traditional' | 'moonlight' | 'storybook'
 export type SceneId = BuiltInSceneId | `background:${string}`
 export type BackgroundMode = 'auto' | 'light' | 'dark' | 'sample'
 export type PuppetAction = 'jump' | 'wiggle'
+export type StageRole = 'character' | 'prop' | 'scenery'
 
 export interface LightingSettings {
   intensity: number
@@ -21,6 +22,8 @@ export interface Puppet {
   flipX: boolean
   visible: boolean
   isExample: boolean
+  role?: StageRole
+  layer?: number
 }
 
 export interface TheatreBackground {

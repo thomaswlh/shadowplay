@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Puppet, PuppetAsset, TheatreProject } from '../types'
 import { DEFAULT_LIGHTING } from '../types'
-import { movePuppet } from './stageMath'
+import { movePuppet, puppetBounds } from './stageMath'
 import { applyPerformanceCue, createPerformanceProject } from './performancePlayback'
-import { createExamplePerformance, type PerformanceCue } from './performance'
+import { createExamplePerformance, type Performance, type PerformanceCue } from './performance'
 
 const puppet: Puppet = {
   id: 'dino',
@@ -32,6 +32,11 @@ const assets: Record<string, PuppetAsset> = {
   dino: { url: '', image, silhouette: {} as HTMLCanvasElement },
 }
 
+function overlap(a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) {
+  return Math.max(0, Math.min(a.x + a.width / 2, b.x + b.width / 2) - Math.max(a.x - a.width / 2, b.x - b.width / 2))
+    * Math.max(0, Math.min(a.y + a.height / 2, b.y + b.height / 2) - Math.max(a.y - a.height / 2, b.y - b.height / 2))
+}
+
 describe('performance playback', () => {
   it('uses immediate staging for reduced-motion entrances and exits', () => {
     const performance = createExamplePerformance([puppet])
@@ -44,6 +49,62 @@ describe('performance playback', () => {
     const exit: PerformanceCue = { kind: 'exit', puppetId: 'dino', to: 'right', duration: 1.5 }
     const exited = applyPerformanceCue(entered, exit, 0.1, assets, true)
     expect(exited.puppets[0].visible).toBe(false)
+  })
+
+  it('interpolates explicit scale and layer without changing the saved project', () => {
+    const source = { ...project, puppets: [{ ...puppet, visible: true, role: 'character' as const, layer: 4 }] }
+    const performance: Performance = {
+      format: 'shadowplay-performance',
+      version: 1,
+      title: '大小與層次',
+      cast: [{ id: 'dino', name: '小恐龍', role: 'character' }],
+      cues: [],
+    }
+    const stage = createPerformanceProject(performance, source)
+    const halfway = applyPerformanceCue(stage, { kind: 'move', puppetId: 'dino', x: 700, y: 420, scale: 1.2, layer: 25, duration: 1 }, 0.5, assets)
+    expect(halfway.puppets[0].scale).toBeCloseTo(1)
+    expect(halfway.puppets[0].layer).toBe(25)
+    const finished = applyPerformanceCue(halfway, { kind: 'move', puppetId: 'dino', x: 700, y: 420, scale: 1.2, layer: 25, duration: 1 }, 1, assets)
+    expect(finished.puppets[0]).toMatchObject({ x: 700, y: 420, scale: 1.2, layer: 25 })
+    expect(source.puppets[0]).toMatchObject({ scale: 0.8, layer: 4, visible: true })
+    expect(stage.puppets[0]).not.toBe(source.puppets[0])
+  })
+
+  it('preserves intentional overlap when entrances are explicit', () => {
+    const other = { ...puppet, id: 'rabbit', name: '月兔' }
+    const source = { ...project, puppets: [puppet, other] }
+    const stage = createPerformanceProject(createExamplePerformance([puppet, other]), source)
+    const first = applyPerformanceCue(stage, { kind: 'enter', puppetId: 'dino', x: 600, y: 450, duration: 1 }, 1, assets, true)
+    const second = applyPerformanceCue(first, { kind: 'enter', puppetId: 'rabbit', x: 600, y: 450, duration: 1 }, 1, { ...assets, rabbit: assets.dino }, true)
+    expect(second.puppets[0]).toMatchObject({ x: 600, y: 450 })
+    expect(second.puppets[1]).toMatchObject({ x: 600, y: 450 })
+  })
+
+  it('assists only implicit entrances using actual dimensions and occupied artwork', () => {
+    const entrant: Puppet = { ...puppet, id: 'chest', name: '寶箱', x: 600, y: 455, role: 'prop' }
+    const wide = { naturalWidth: 1000, naturalHeight: 100 } as HTMLImageElement
+    const stageAssets = { ...assets, chest: { url: '', image: wide, silhouette: {} as HTMLCanvasElement } }
+    const source = { ...project, puppets: [puppet, entrant] }
+    const stage = createPerformanceProject(createExamplePerformance([puppet, entrant]), source)
+    const occupied = applyPerformanceCue(stage, { kind: 'enter', puppetId: 'dino', x: 420, y: 450, duration: 1 }, 1, assets, true)
+    const placed = applyPerformanceCue(occupied, { kind: 'enter', puppetId: 'chest', x: 600, y: 455, autoPlace: true, duration: 1 }, 1, stageAssets, true)
+    const chest = placed.puppets[1]
+    const bounds = puppetBounds(chest, wide)
+    expect(chest.scale).toBeLessThan(0.8)
+    expect(bounds.width).toBeLessThanOrEqual(390.01)
+    const occupiedBounds = { ...placed.puppets[0], ...puppetBounds(placed.puppets[0], image) }
+    expect(overlap({ ...chest, ...bounds }, occupiedBounds)).toBe(0)
+    expect(placed.puppets[0]).toMatchObject({ x: 420, y: 450 })
+    expect(source.puppets[1]).toMatchObject({ x: 600, y: 455, visible: false })
+  })
+
+  it('canonicalizes performance roles in an isolated playback clone', () => {
+    const source = { ...project, puppets: [{ ...puppet, role: 'prop' as const, layer: 12, visible: true }] }
+    const performance = createExamplePerformance([source.puppets[0]])
+    performance.cast[0].role = 'scenery'
+    const stage = createPerformanceProject(performance, source)
+    expect(stage.puppets[0]).toMatchObject({ role: 'scenery', layer: 12, visible: false })
+    expect(source.puppets[0]).toMatchObject({ role: 'prop', layer: 12, visible: true })
   })
 
   it('carries custom backgrounds without mutating the saved project', () => {

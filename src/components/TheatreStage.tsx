@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId } from '../types'
 import { hitTestPuppet, movePuppet, STAGE_HEIGHT, STAGE_WIDTH } from '../lib/stageMath'
-import { renderTheatre } from '../lib/stageRenderer'
+import { renderTheatre, type SpeechBubbleLayout } from '../lib/stageRenderer'
 
 export interface ActionRequest {
   puppetId: string
@@ -32,6 +32,7 @@ interface TheatreStageProps {
   speechBubble?: SpeechBubble | null
   backgroundImages?: Record<string, HTMLImageElement>
   interactive?: boolean
+  stagingAware?: boolean
   onActionComplete: (nonce: number) => void
   onSelect: (id: string) => void
   onDragStart: () => void
@@ -61,6 +62,7 @@ export function TheatreStage({
   speechBubble = null,
   backgroundImages = {},
   interactive = true,
+  stagingAware = false,
   onActionComplete,
   onSelect,
   onDragStart,
@@ -71,6 +73,7 @@ export function TheatreStage({
   onAdd,
 }: TheatreStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const bubbleLayout = useRef<SpeechBubbleLayout | null>(null)
   const drag = useRef<DragState | null>(null)
   const [dragging, setDragging] = useState(false)
   const [localActionFrame, setLocalActionFrame] = useState<ActionFrame | null>(null)
@@ -88,8 +91,8 @@ export function TheatreStage({
       canvas.height = STAGE_HEIGHT * ratio
     }
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
-    renderTheatre(context, scene, lighting, puppets, assets, selectedId, frame, speechBubble, backgroundImages[scene])
-  }, [renderedActionFrame, assets, backgroundImages, lighting, puppets, scene, selectedId, speechBubble])
+    bubbleLayout.current = renderTheatre(context, scene, lighting, puppets, assets, selectedId, frame, speechBubble, backgroundImages[scene], bubbleLayout.current, stagingAware)
+  }, [renderedActionFrame, assets, backgroundImages, lighting, puppets, scene, selectedId, speechBubble, stagingAware])
 
   useEffect(() => {
     draw()

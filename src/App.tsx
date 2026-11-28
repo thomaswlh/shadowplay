@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { LightingSettings, Puppet, PuppetAction, SceneId, TheatreBackground, TheatreProject } from './types'
+import type { LightingSettings, Puppet, PuppetAction, SceneId, StageRole, TheatreBackground, TheatreProject } from './types'
 import { DEFAULT_LIGHTING, isBuiltInScene, isSceneId, SCENES } from './types'
 import { loadProject, saveProject, saveProjectState } from './lib/storage'
 import { createExamplePuppets } from './lib/examples'
@@ -243,10 +243,6 @@ export default function App() {
   }
 
   const addBackground = (background: TheatreBackground) => {
-    if ((projectRef.current?.backgrounds?.length ?? 0) >= 30) {
-      showToast('最多保存 30 個背景，請先移除不需要的背景。')
-      return
-    }
     commit((current) => ({ ...current, backgrounds: [...(current.backgrounds ?? []), background], scene: background.id }))
     setDialog(null)
     showToast(`${background.name} 已加入舞台`)
@@ -292,8 +288,12 @@ export default function App() {
       const nextIndex = index + (direction === 'forward' ? 1 : -1)
       if (index < 0 || nextIndex < 0 || nextIndex >= puppets.length) return state
       ;[puppets[index], puppets[nextIndex]] = [puppets[nextIndex], puppets[index]]
-      return { ...state, puppets }
+      return { ...state, puppets: puppets.map((puppet, layer) => ({ ...puppet, layer })) }
     })
+  }
+
+  const changeRole = (role: StageRole) => {
+    commit((current) => ({ ...current, puppets: current.puppets.map((puppet) => puppet.id === current.selectedId ? { ...puppet, role, layer: undefined } : puppet) }))
   }
 
   const resetPositions = () => {
@@ -535,6 +535,7 @@ export default function App() {
           onRotate={(amount) => updateSelected({ rotation: (selected?.rotation ?? 0) + amount })}
           onFlip={() => updateSelected({ flipX: !selected?.flipX })}
           onLayer={changeLayer}
+          onRole={changeRole}
           onDuplicate={duplicateSelected}
           onDelete={() => setDialog('delete')}
           onDownloadOriginal={() => {

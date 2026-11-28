@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId, TheatreBackground } from '../types'
+import type { LightingSettings, Puppet, PuppetAction, PuppetAsset, SceneId, StageRole, TheatreBackground } from '../types'
 import { SCENES } from '../types'
 import { fitScale } from '../lib/stageMath'
 
@@ -19,6 +19,7 @@ interface ControlPanelProps {
   onRotate: (amount: number) => void
   onFlip: () => void
   onLayer: (direction: 'forward' | 'backward') => void
+  onRole: (role: StageRole) => void
   onDuplicate: () => void
   onDelete: () => void
   onDownloadOriginal: () => void
@@ -38,7 +39,7 @@ interface ControlPanelProps {
 export function ControlPanel(props: ControlPanelProps) {
   const {
     puppets, assets, selectedId, scene, lighting, backgrounds, backgroundUrls, onSelect, onAdd, onRename,
-    onVisibility, onScale, onRotate, onFlip, onLayer, onDuplicate, onDelete,
+    onVisibility, onScale, onRotate, onFlip, onLayer, onRole, onDuplicate, onDelete,
     onDownloadOriginal, onDownloadProcessed, onExportProject, onRestoreBackup,
     onRestoreExamples, onScene, onAddBackground, onRenameBackground, onDeleteBackground, onLighting, onResetPositions, onAction,
   } = props
@@ -96,6 +97,15 @@ export function ControlPanel(props: ControlPanelProps) {
                 if (event.key === 'Enter') event.currentTarget.blur()
               }} />
             </label>
+            <label className="name-field">
+              <span>演出用途</span>
+              <select value={selected.role ?? 'character'} onChange={(event) => onRole(event.target.value as StageRole)}>
+                <option value="character">角色（可說話、可移動）</option>
+                <option value="prop">道具（可互動、可移動）</option>
+                <option value="scenery">布景（通常留在後層）</option>
+              </select>
+            </label>
+            <p className="editor-note">用途只提供魔法劇場的建議深度，不會限制手動演出或故事指令。</p>
             <label className="range-field">
               <span>大小</span>
               <input type="range" min="0.25" max={selected && assets[selected.id] ? Math.max(selected.scale, fitScale(assets[selected.id].image)) : 1.55} step="0.01" value={selected.scale} onChange={(event) => onScale(Number(event.target.value))} />

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Puppet, PuppetAsset, TheatreProject } from '../types'
-import { buildStoryPrompt, continueStory, createExamplePerformance, createStoryDraft, describeCue, MAX_PERFORMANCE_BYTES, parsePerformance, performanceDuration, speechDuration, type Performance } from '../lib/performance'
+import { buildStoryPrompt, continueStory, createExamplePerformance, createStoryDraft, describeCue, parsePerformance, performanceDuration, speechDuration, type Performance } from '../lib/performance'
 import { applyPerformanceCue, createPerformanceProject } from '../lib/performancePlayback'
 import { downloadBlob } from '../lib/imageProcessing'
 import { Modal } from './Modal'
@@ -41,22 +41,25 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
   const selectedPuppets = useMemo(() => selectedIds.map((id) => project.puppets.find((puppet) => puppet.id === id)).filter((puppet): puppet is Puppet => Boolean(puppet)), [project.puppets, selectedIds])
   const promptBase = useMemo(() => {
     try {
-      return selectedPuppets.length > 0 ? createStoryDraft(selectedPuppets, idea, variation, backgrounds) : null
+      return selectedPuppets.length > 0 ? createStoryDraft(selectedPuppets, idea, variation, backgrounds, assets) : null
     } catch {
       return null
     }
-  }, [backgrounds, idea, selectedPuppets, variation])
+  }, [assets, backgrounds, idea, selectedPuppets, variation])
   const promptText = useMemo(() => {
     if (!promptBase) return ''
     const title = performance?.title.trim() || promptBase.title
     const excludedNames = project.puppets.filter((puppet) => !selectedIds.includes(puppet.id)).map((puppet) => puppet.name)
     const promptTitle = excludedNames.some((name) => title.includes(name)) ? promptBase.title : title
-    return buildStoryPrompt({ ...promptBase, title: promptTitle }, idea, backgrounds, continuing)
-  }, [backgrounds, continuing, idea, performance?.title, project.puppets, promptBase, selectedIds])
+    return buildStoryPrompt({ ...promptBase, title: promptTitle }, idea, backgrounds, continuing, assets)
+  }, [assets, backgrounds, continuing, idea, performance?.title, project.puppets, promptBase, selectedIds])
   const previewProject = useMemo(() => {
     if (!performance) return project
     let next = createPerformanceProject(performance, project)
-    for (const cue of performance.cues) next = applyPerformanceCue(next, cue, 1, assets, true)
+    const dialogueIndex = performance.cues.findIndex((cue) => cue.kind === 'say')
+    const exitIndex = performance.cues.findIndex((cue) => cue.kind === 'exit')
+    const end = dialogueIndex >= 0 ? dialogueIndex : exitIndex >= 0 ? exitIndex : performance.cues.length - 1
+    for (const cue of performance.cues.slice(0, end + 1)) next = applyPerformanceCue(next, cue, 1, assets, true)
     return next
   }, [assets, performance, project])
 
@@ -66,7 +69,7 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
 
   const generateDraft = () => {
     try {
-      const next = createStoryDraft(selectedPuppets, idea, variation, backgrounds)
+      const next = createStoryDraft(selectedPuppets, idea, variation, backgrounds, assets)
       setPerformance(next)
       setContinuing(false)
       setNotice('已編好本機故事草稿，你可以直接修改台詞。')
@@ -80,7 +83,7 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
     const next = variation + 1
     setVariation(next)
     try {
-      setPerformance(createStoryDraft(selectedPuppets, idea, next, backgrounds))
+      setPerformance(createStoryDraft(selectedPuppets, idea, next, backgrounds, assets))
       setContinuing(false)
       setNotice('已換一個故事走向，原舞台作品沒有改變。')
       setImportError('')
@@ -92,6 +95,12 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
   const updateSpeech = (index: number, value: string) => {
     if (!performance) return
     const cues = performance.cues.map((cue, cueIndex) => cueIndex !== index || (cue.kind !== 'say' && cue.kind !== 'narrate') ? cue : { ...cue, text: value, duration: speechDuration(value) })
+    setPerformance({ ...performance, cues })
+  }
+
+  const updatePlacement = (index: number, key: 'x' | 'y' | 'scale' | 'layer', value: number) => {
+    if (!performance || !Number.isFinite(value)) return
+    const cues = performance.cues.map((cue, cueIndex) => cueIndex !== index || (cue.kind !== 'enter' && cue.kind !== 'move') ? cue : { ...cue, [key]: value })
     setPerformance({ ...performance, cues })
   }
 
@@ -134,10 +143,6 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
   const importStory = () => acceptStory(importText)
 
   const readStoryFile = async (file: File): Promise<string | null> => {
-    if (file.size > MAX_PERFORMANCE_BYTES) {
-      setImportError('故事檔案超過 512 KB，請分成較短的故事。')
-      return null
-    }
     try {
       const source = await file.text()
       setImportText(source)
@@ -170,7 +175,7 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
   const addContinuation = () => {
     if (!performance) return
     try {
-      const next = continueStory(performance, project.puppets, idea, backgrounds)
+      const next = continueStory(performance, project.puppets, idea, backgrounds, assets)
       setPerformance(next)
       setSelectedIds(next.cast.map((entry) => entry.id))
       setContinuing(true)
@@ -256,6 +261,7 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
               backgroundImages={backgroundImages}
               actionRequest={null}
               interactive={false}
+              stagingAware
               onActionComplete={noop}
               onSelect={noop}
               onDragStart={noop}
@@ -281,7 +287,34 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
                       <span className="story-cue-number">{index + 1}</span>
                       {cue.kind === 'say' || cue.kind === 'narrate' ? (
                         <label><strong>{cue.kind === 'say' ? performance.cast.find((entry) => entry.id === cue.puppetId)?.name : '旁白'}</strong><textarea value={cue.text} rows={cue.text.length > 45 ? 3 : 2} onChange={(event) => updateSpeech(index, event.target.value)} /></label>
-                      ) : <p>{describeCue(cue, performance.cast, backgrounds)}</p>}
+                      ) : (
+                        <div className="story-cue-detail">
+                          <p>{describeCue(cue, performance.cast, backgrounds)}</p>
+                          {(cue.kind === 'enter' || cue.kind === 'move') && (
+                            <div className="story-placement">
+                              {([
+                                { key: 'x', label: 'X 座標', minimum: 170, maximum: 1030, step: 1 },
+                                { key: 'y', label: 'Y 座標', minimum: 130, maximum: 625, step: 1 },
+                                { key: 'scale', label: '大小倍率', minimum: 0.1, maximum: 5, step: 0.05 },
+                                { key: 'layer', label: '圖層', minimum: undefined, maximum: undefined, step: 1 },
+                              ] as const).map((field) => (
+                                <label key={field.key}>
+                                  <span>{field.label}</span>
+                                  <input
+                                    type="number"
+                                    aria-label={`第 ${index + 1} 段${field.label}`}
+                                    value={cue[field.key] ?? ''}
+                                    min={field.minimum}
+                                    max={field.maximum}
+                                    step={field.step}
+                                    onChange={(event) => updatePlacement(index, field.key, event.target.valueAsNumber)}
+                                  />
+                                </label>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
                       <small>{cue.duration} 秒</small>
                     </li>
                   ))}

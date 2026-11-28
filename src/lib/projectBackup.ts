@@ -3,9 +3,7 @@ import { isBuiltInScene, isSceneId } from '../types'
 
 const FORMAT = 'shadowplay-project'
 const MAX_BACKUP_BYTES = 150 * 1024 * 1024
-const MAX_PUPPETS = 100
 const MAX_IMAGE_BYTES = 30 * 1024 * 1024
-const MAX_BACKGROUNDS = 30
 
 interface BackupPuppet extends Omit<Puppet, 'originalBlob' | 'processedBlob'> {
   original: string
@@ -81,7 +79,9 @@ function parsePuppet(value: unknown): Puppet {
     || !isFiniteNumber(value.x) || !isFiniteNumber(value.y)
     || !isFiniteNumber(value.scale) || value.scale < 0.1 || value.scale > 5
     || !isFiniteNumber(value.rotation)
-    || typeof value.flipX !== 'boolean' || typeof value.visible !== 'boolean' || typeof value.isExample !== 'boolean') {
+    || typeof value.flipX !== 'boolean' || typeof value.visible !== 'boolean' || typeof value.isExample !== 'boolean'
+    || (value.role !== undefined && value.role !== 'character' && value.role !== 'prop' && value.role !== 'scenery')
+    || (value.layer !== undefined && (typeof value.layer !== 'number' || !Number.isSafeInteger(value.layer)))) {
     throw new Error('備份中的角色資料不完整。')
   }
   return {
@@ -96,6 +96,8 @@ function parsePuppet(value: unknown): Puppet {
     flipX: value.flipX,
     visible: value.visible,
     isExample: value.isExample,
+    ...(value.role === 'character' || value.role === 'prop' || value.role === 'scenery' ? { role: value.role } : {}),
+    ...(typeof value.layer === 'number' && Number.isSafeInteger(value.layer) ? { layer: value.layer } : {}),
   }
 }
 
@@ -129,6 +131,8 @@ export async function createProjectBackup(project: TheatreProject): Promise<Blob
         flipX: puppet.flipX,
         visible: puppet.visible,
         isExample: puppet.isExample,
+        ...(puppet.role ? { role: puppet.role } : {}),
+        ...(puppet.layer !== undefined ? { layer: puppet.layer } : {}),
       }))),
     },
   }
@@ -149,9 +153,9 @@ export async function readProjectBackup(file: File): Promise<TheatreProject> {
     throw new Error('這不是 ShadowPlay 的作品備份。')
   }
   const source = parsed.project
-  if (source.version !== 1 || !Array.isArray(source.puppets) || source.puppets.length > MAX_PUPPETS
+  if (source.version !== 1 || !Array.isArray(source.puppets)
     || !isSceneId(source.scene)
-    || (source.backgrounds !== undefined && (!Array.isArray(source.backgrounds) || source.backgrounds.length > MAX_BACKGROUNDS))
+    || (source.backgrounds !== undefined && !Array.isArray(source.backgrounds))
     || !isLighting(source.lighting)
     || (source.selectedId !== null && typeof source.selectedId !== 'string')) {
     throw new Error('備份中的舞台資料不完整。')

@@ -7,6 +7,22 @@ interface ActionFrame {
   progress: number
 }
 
+export interface SpeechBubbleLayout {
+  puppetId: string
+  x: number
+  y: number
+  width: number
+  height: number
+  side: 'above' | 'below' | 'left' | 'right'
+}
+
+interface Bounds {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
   context.beginPath()
   context.roundRect(x, y, width, height, radius)
@@ -305,36 +321,91 @@ export function wrapText(context: CanvasRenderingContext2D, text: string, maximu
   return lines
 }
 
-function drawSpeechBubble(context: CanvasRenderingContext2D, puppet: Puppet, image: HTMLImageElement, text: string) {
+function visualBounds(puppet: Puppet, image: HTMLImageElement, action: ActionFrame | null): Bounds {
+  const { width, height } = puppetBounds(puppet, image)
+  const angle = puppet.rotation * Math.PI / 180
+  const rotatedWidth = Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle))
+  const rotatedHeight = Math.abs(width * Math.sin(angle)) + Math.abs(height * Math.cos(angle))
+  const offsetY = action?.puppetId === puppet.id ? action.type === 'jump' ? -Math.sin(action.progress * Math.PI) * 86 : -Math.sin(action.progress * Math.PI) * 13 : 0
+  return { x: puppet.x - rotatedWidth / 2, y: puppet.y + offsetY - rotatedHeight / 2, width: rotatedWidth, height: rotatedHeight }
+}
+
+function overlapArea(a: Bounds, b: Bounds): number {
+  const width = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x))
+  const height = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y))
+  return width * height
+}
+
+export function layoutSpeechBubble(
+  context: CanvasRenderingContext2D,
+  puppet: Puppet,
+  image: HTMLImageElement,
+  text: string,
+  puppets: Puppet[],
+  assets: Record<string, PuppetAsset>,
+  previous: SpeechBubbleLayout | null = null,
+  action: ActionFrame | null = null,
+): SpeechBubbleLayout {
   context.save()
   context.font = '22px "Songti TC", "Noto Serif TC", serif'
   const lines = wrapText(context, text, 270, 4)
-  const width = Math.min(310, Math.max(150, ...lines.map((line) => context.measureText(line).width)) + 36)
+  const width = Math.min(330, Math.max(150, ...lines.map((line) => context.measureText(line).width)) + 36)
   const height = 30 + lines.length * 30
-  const { height: puppetHeight } = puppetBounds(puppet, image)
-  const anchorX = Math.max(SCREEN.x + width / 2 + 12, Math.min(SCREEN.x + SCREEN.width - width / 2 - 12, puppet.x))
-  const preferredY = puppet.y - puppetHeight / 2 - height - 18
-  const y = preferredY >= SCREEN.y + 12 ? preferredY : Math.min(SCREEN.y + SCREEN.height - height - 12, puppet.y + puppetHeight / 2 + 18)
-  const x = anchorX - width / 2
-  context.shadowColor = 'rgba(20, 12, 8, 0.28)'
-  context.shadowBlur = 12
-  context.shadowOffsetY = 4
+  context.restore()
+  const speaker = visualBounds(puppet, image, action)
+  const inset = 12
+  const clampX = (x: number) => Math.max(SCREEN.x + inset, Math.min(SCREEN.x + SCREEN.width - width - inset, x))
+  const clampY = (y: number) => Math.max(SCREEN.y + inset, Math.min(SCREEN.y + SCREEN.height - height - inset, y))
+  const actionOffset = action?.puppetId === puppet.id && action.type === 'jump' ? -Math.sin(action.progress * Math.PI) * 86 : 0
+  const candidates = [
+    { side: 'above' as const, x: puppet.x - width / 2, y: speaker.y - height - 18, preference: 0 },
+    { side: 'below' as const, x: puppet.x - width / 2, y: speaker.y + speaker.height + 18, preference: 28 },
+    { side: 'left' as const, x: speaker.x - width - 18, y: puppet.y + actionOffset - height / 2, preference: 42 },
+    { side: 'right' as const, x: speaker.x + speaker.width + 18, y: puppet.y + actionOffset - height / 2, preference: 42 },
+  ]
+  const obstacles = puppets.filter((entry) => entry.id !== puppet.id && entry.visible && assets[entry.id]).map((entry) => visualBounds(entry, assets[entry.id].image, action))
+  let best: { layout: SpeechBubbleLayout; score: number } | null = null
+  for (const candidate of candidates) {
+    const x = clampX(candidate.x)
+    const y = clampY(candidate.y)
+    const bounds = { x, y, width, height }
+    const speakerOverlap = overlapArea(bounds, speaker)
+    const artworkOverlap = obstacles.reduce((sum, obstacle) => sum + overlapArea(bounds, obstacle), 0)
+    const boundaryDistance = Math.abs(x - candidate.x) + Math.abs(y - candidate.y)
+    const previousPenalty = previous?.puppetId === puppet.id
+      ? (previous.side === candidate.side ? 0 : 150) + Math.hypot(previous.x - x, previous.y - y) * 0.12
+      : 0
+    const score = speakerOverlap * 8 + artworkOverlap * 2 + boundaryDistance * 12 + candidate.preference + previousPenalty
+    if (!best || score < best.score) best = { layout: { puppetId: puppet.id, x, y, width, height, side: candidate.side }, score }
+  }
+  return best!.layout
+}
+
+function drawSpeechBubble(context: CanvasRenderingContext2D, layout: SpeechBubbleLayout, speaker: Bounds, lines: string[]) {
+  const { x, y, width, height, side } = layout
+  context.save()
+  context.font = '22px "Songti TC", "Noto Serif TC", serif'
+  const targetX = Math.max(speaker.x, Math.min(speaker.x + speaker.width, x + width / 2))
+  const targetY = Math.max(speaker.y, Math.min(speaker.y + speaker.height, y + height / 2))
+  const tipX = side === 'left' ? x : side === 'right' ? x + width : Math.max(x + 24, Math.min(x + width - 24, targetX))
+  const tipY = side === 'above' ? y + height : side === 'below' ? y : Math.max(y + 24, Math.min(y + height - 24, targetY))
   context.fillStyle = '#fff0c9'
   context.strokeStyle = '#8f3329'
   context.lineWidth = 3
+  context.beginPath()
+  context.moveTo(tipX - 10, tipY)
+  context.lineTo(tipX + 10, tipY)
+  context.lineTo(targetX, targetY)
+  context.closePath()
+  context.fill()
+  context.stroke()
+  context.shadowColor = 'rgba(20, 12, 8, 0.28)'
+  context.shadowBlur = 12
+  context.shadowOffsetY = 4
   roundedRect(context, x, y, width, height, 12)
   context.fill()
   context.stroke()
   context.shadowColor = 'transparent'
-  const tipX = Math.max(x + 24, Math.min(x + width - 24, puppet.x))
-  const tipY = preferredY >= SCREEN.y + 12 ? y + height : y
-  context.beginPath()
-  context.moveTo(tipX - 10, tipY)
-  context.lineTo(tipX + 10, tipY)
-  context.lineTo(Math.max(x + 18, Math.min(x + width - 18, puppet.x)), preferredY >= SCREEN.y + 12 ? tipY + 18 : tipY - 18)
-  context.closePath()
-  context.fill()
-  context.stroke()
   context.fillStyle = '#2c1a12'
   context.textAlign = 'left'
   context.textBaseline = 'top'
@@ -352,7 +423,9 @@ export function renderTheatre(
   action: ActionFrame | null,
   speechBubble: { puppetId: string; text: string } | null = null,
   backgroundImage?: HTMLImageElement,
-) {
+  previousBubble: SpeechBubbleLayout | null = null,
+  stagingAware = false,
+): SpeechBubbleLayout | null {
   context.clearRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
   context.fillStyle = '#17120f'
   context.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
@@ -368,7 +441,11 @@ export function renderTheatre(
   context.rect(SCREEN.x, SCREEN.y, SCREEN.width, SCREEN.height)
   context.clip()
 
-  for (const puppet of puppets) {
+  const orderedPuppets = stagingAware ? [...puppets].sort((a, b) => {
+    const depth = (puppet: Puppet) => puppet.layer ?? (puppet.role === 'scenery' ? 0 : puppet.role === 'prop' ? 100 : 200) + (speechBubble?.puppetId === puppet.id && puppet.role !== 'scenery' ? 0.5 : 0)
+    return depth(a) - depth(b)
+  }) : puppets
+  for (const puppet of orderedPuppets) {
     const asset = assets[puppet.id]
     if (!puppet.visible || !asset) continue
     const { width, height } = puppetBounds(puppet, asset.image)
@@ -407,7 +484,15 @@ export function renderTheatre(
 
   const speaking = speechBubble ? puppets.find((puppet) => puppet.id === speechBubble.puppetId) : null
   const speakingAsset = speaking ? assets[speaking.id] : null
-  if (speaking?.visible && speakingAsset && speechBubble) drawSpeechBubble(context, speaking, speakingAsset.image, speechBubble.text)
+  let bubbleLayout: SpeechBubbleLayout | null = null
+  if (speaking?.visible && speakingAsset && speechBubble) {
+    bubbleLayout = layoutSpeechBubble(context, speaking, speakingAsset.image, speechBubble.text, puppets, assets, previousBubble, action)
+    context.save()
+    context.font = '22px "Songti TC", "Noto Serif TC", serif'
+    const lines = wrapText(context, speechBubble.text, 270, 4)
+    context.restore()
+    drawSpeechBubble(context, bubbleLayout, visualBounds(speaking, speakingAsset.image, action), lines)
+  }
 
   const selected = puppets.find((puppet) => puppet.id === selectedId)
   const selectedAsset = selected ? assets[selected.id] : null
@@ -427,4 +512,5 @@ export function renderTheatre(
     }
     context.restore()
   }
+  return bubbleLayout
 }

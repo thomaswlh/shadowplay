@@ -162,7 +162,7 @@ button { border: 0; }
 .selected-controls { display: grid; gap: 16px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
 .name-field { display: grid; gap: 7px; }
 .name-field > span, .range-field > span { color: var(--muted); font-size: 13px; }
-.name-field input, .presentation-controls select {
+.name-field input, .name-field select, .presentation-controls select {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -381,7 +381,7 @@ button { border: 0; }
 .magic-idea-label { display: grid; gap: 5px; }
 .magic-idea-label h2 { font-size: 22px; }
 .magic-idea-label span { color: var(--muted); font-size: 13px; }
-.magic-idea-section textarea, .story-title-field input, .story-cue textarea, .ai-import-content textarea {
+.magic-idea-section textarea, .story-title-field input, .story-cue textarea, .story-placement input, .ai-import-content textarea {
   width: 100%;
   min-width: 0;
   padding: 11px 12px;
@@ -413,6 +413,9 @@ button { border: 0; }
 .story-cue label strong { color: #e7bd76; font-size: 14px; }
 .story-cue textarea { min-height: 62px; font-size: 14px; }
 .story-cue p { padding-top: 3px; color: #dac9ad; line-height: 1.7; }
+.story-placement { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.story-placement label { gap: 4px; color: var(--muted); font-size: 11px; }
+.story-placement input { min-height: 44px; padding: 7px 8px; resize: none; }
 .story-cue small { padding-top: 5px; color: var(--muted); font-size: 11px; text-align: right; }
 .story-cue--scene .story-cue-number { background: #9c493b; color: #fff0dc; }
 .story-cue--action .story-cue-number { background: #6d825e; color: #fff5dc; }
@@ -518,6 +521,7 @@ button { border: 0; }
   .story-cue { grid-template-columns: 28px minmax(0, 1fr) 38px; gap: 8px; }
   .story-cue-number { width: 25px; height: 25px; }
   .story-cue small { font-size: 10px; }
+  .story-placement { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .story-review-actions { align-items: stretch; flex-direction: column; }
   .story-review-actions .button { width: 100%; margin-left: 0; }
   .ai-import-content { padding: 16px; }

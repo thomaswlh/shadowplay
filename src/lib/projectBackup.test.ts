@@ -29,14 +29,36 @@ function project(): TheatreProject {
 }
 
 describe('project backups', () => {
-  it('round-trips artwork, stage settings, and puppet transforms', async () => {
+  it('round-trips artwork, stage settings, transforms, roles, and layers', async () => {
     const source = project()
+    source.puppets[0] = { ...source.puppets[0], role: 'prop', layer: 12 }
     const file = new File([await createProjectBackup(source)], 'backup.json', { type: 'application/json' })
     const restored = await readProjectBackup(file)
 
     expect(restored).toEqual(source)
+    expect(restored.puppets[0]).toMatchObject({ role: 'prop', layer: 12 })
     expect(await restored.puppets[0].originalBlob.text()).toBe('original')
     expect(await restored.puppets[0].processedBlob.text()).toBe('processed')
+  })
+
+  it('accepts projects beyond the former puppet and background count caps', async () => {
+    const source = project()
+    source.puppets = Array.from({ length: 101 }, (_, index) => ({
+      ...puppet(`child-${index}`),
+      role: index % 3 === 0 ? 'scenery' as const : index % 3 === 1 ? 'prop' as const : 'character' as const,
+      layer: index,
+    }))
+    source.selectedId = 'child-0'
+    source.backgrounds = Array.from({ length: 31 }, (_, index) => ({
+      id: `background:garden-${index}` as const,
+      name: `院子${index}`,
+      blob: new Blob(['background'], { type: 'image/png' }),
+      width: 640,
+      height: 400,
+    }))
+    source.scene = 'background:garden-0'
+    const restored = await readProjectBackup(new File([await createProjectBackup(source)], 'large-project.json'))
+    expect(restored).toEqual(source)
   })
 
   it('round-trips custom backgrounds and their selected scene', async () => {
@@ -50,14 +72,29 @@ describe('project backups', () => {
     expect(await restored.backgrounds![0].blob.text()).toBe('background')
   })
 
-  it('reads old backups without adding a backgrounds field', async () => {
+  it('reads old backups without adding staging or backgrounds fields', async () => {
     const source = project()
     const backup = JSON.parse(await (await createProjectBackup(source)).text())
     delete backup.project.backgrounds
+    delete backup.project.puppets[0].role
+    delete backup.project.puppets[0].layer
     const restored = await readProjectBackup(new File([JSON.stringify(backup)], 'old-backup.json'))
 
     expect(restored).toEqual(source)
     expect(restored).not.toHaveProperty('backgrounds')
+    expect(restored.puppets[0]).not.toHaveProperty('role')
+    expect(restored.puppets[0]).not.toHaveProperty('layer')
+  })
+
+  it('rejects malformed optional staging metadata', async () => {
+    const source = project()
+    const backup = JSON.parse(await (await createProjectBackup(source)).text())
+    const invalidRole = structuredClone(backup)
+    invalidRole.project.puppets[0].role = 'background'
+    await expect(readProjectBackup(new File([JSON.stringify(invalidRole)], 'invalid-role.json'))).rejects.toThrow('角色資料不完整')
+    const invalidLayer = structuredClone(backup)
+    invalidLayer.project.puppets[0].layer = 1.5
+    await expect(readProjectBackup(new File([JSON.stringify(invalidLayer)], 'invalid-layer.json'))).rejects.toThrow('角色資料不完整')
   })
 
   it('rejects unsafe, duplicate, and missing custom backgrounds', async () => {

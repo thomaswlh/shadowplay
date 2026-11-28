@@ -106,6 +106,43 @@ describe('local project storage', () => {
     expect(loaded?.scene).toBe('traditional')
   })
 
+  it('persists role and layer in lightweight local state', async () => {
+    vi.resetModules()
+    const setItem = vi.fn()
+    vi.stubGlobal('localStorage', { setItem, getItem: () => null })
+    const database = { transaction: vi.fn(), close: vi.fn(), onversionchange: null }
+    database.transaction.mockImplementation(() => {
+      const transaction = {
+        objectStore: () => ({ put: vi.fn() }),
+        oncomplete: null as (() => void) | null,
+        onerror: null,
+        onabort: null,
+      }
+      queueMicrotask(() => transaction.oncomplete?.())
+      return transaction
+    })
+    vi.stubGlobal('window', { indexedDB: {} })
+    vi.stubGlobal('indexedDB', { open: vi.fn(() => {
+      const request = { result: database, onsuccess: null as (() => void) | null, onerror: null }
+      queueMicrotask(() => request.onsuccess?.())
+      return request
+    }) })
+    const storage = await import('./storage')
+    await storage.saveProject({
+      version: 1,
+      puppets: [{
+        id: 'tree', name: '大樹', originalBlob: new Blob(), processedBlob: new Blob(), x: 300, y: 350,
+        scale: 0.5, rotation: 0, flipX: false, visible: true, isExample: false, role: 'scenery', layer: 0,
+      }],
+      selectedId: 'tree',
+      scene: 'traditional',
+      lighting: { intensity: 70, softness: 30, silhouette: false },
+    })
+    const state = JSON.parse(setItem.mock.calls[0][1])
+    expect(state.puppets[0]).toMatchObject({ role: 'scenery', layer: 0 })
+    expect(state.puppets[0]).not.toHaveProperty('originalBlob')
+  })
+
   it('retries opening IndexedDB after a transient failure', async () => {
     const database = mockDatabase()
     const firstRequest: Record<string, unknown> = {}

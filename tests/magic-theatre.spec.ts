@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import { readFile, stat } from 'node:fs/promises'
 
 const test = base.extend<{ consoleErrors: string[] }>({
   consoleErrors: [async ({ page }, use) => {
@@ -36,6 +37,8 @@ async function readProject(page: Page): Promise<unknown> {
             flipX: puppet.flipX,
             visible: puppet.visible,
             isExample: puppet.isExample,
+            role: puppet.role,
+            layer: puppet.layer,
           })),
         })
         database.close()
@@ -113,8 +116,12 @@ test('prepares, edits, validates, and controls a story without changing the save
   await page.getByRole('button', { name: '用外部 AI 幫我編' }).click()
   const selectedPrompt = await page.getByRole('textbox', { name: 'AI 導演指引' }).inputValue()
   expect(selectedPrompt).toContain('小赤龍（示範）')
+  expect(selectedPrompt).toContain('role: character；原圖')
+  expect(selectedPrompt).toContain('固定 1200×750')
   expect(selectedPrompt).not.toContain('月兔（示範）')
   expect(selectedPrompt).not.toContain('會跳舞的花（示範）')
+  expect(selectedPrompt).not.toContain('512 KB')
+  expect(selectedPrompt).not.toContain('600 秒')
   await page.getByRole('button', { name: '複製導演指引' }).click()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(selectedPrompt)
   await page.getByRole('button', { name: '關閉視窗' }).click()
@@ -166,11 +173,11 @@ test('prepares, edits, validates, and controls a story without changing the save
   }))
   await expect(page.getByRole('alert')).toContainText('不支援的角色動作')
   await page.locator('.magic-theatre input[type=file]').setInputFiles({
-    name: 'oversized-story.json',
+    name: 'malformed-large-story.json',
     mimeType: 'application/json',
-    buffer: Buffer.alloc(513 * 1024, 32),
+    buffer: Buffer.concat([Buffer.from('{'), Buffer.alloc(513 * 1024, 32)]),
   })
-  await expect(page.getByRole('alert')).toContainText('超過 512 KB')
+  await expect(page.getByRole('alert')).toContainText('JSON 格式不完整')
   await importStory(page, shortStory(puppetId))
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: '故事名稱' })).toHaveValue('小赤龍的勇氣冒險')
@@ -285,18 +292,94 @@ test('waits for complete speech, preserves long narration, and renders toggleabl
   await expect.poll(() => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())).toBe(withBubble)
 })
 
-test('keeps very long edited dialogue playable with the per-cue duration guardrail', async ({ page }) => {
+test('keeps very long edited dialogue playable without a per-cue duration cap', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
   const dialogue = '這是一段沒有字數上限的長台詞。'.repeat(100)
+  const expectedSeconds = Math.max(1, Math.round(dialogue.length * 0.42 * 10) / 10)
   await page.locator('.story-cue--narrate textarea').first().fill(dialogue)
-  await expect(page.locator('.story-cue--narrate small').first()).toHaveText('600 秒')
+  await expect(page.locator('.story-cue--narrate small').first()).toHaveText(`${expectedSeconds} 秒`)
   await page.getByRole('button', { name: '檢查故事並開始演出' }).click()
   await expect(page.getByRole('button', { name: '開始故事' })).toBeVisible()
   await page.getByRole('button', { name: '關閉朗讀' }).click()
   await page.getByRole('button', { name: '開始故事' }).click()
   await expect(page.locator('.magic-subtitle p')).toHaveText(dialogue, { timeout: 10_000 })
   await page.getByRole('button', { name: '離開故事', exact: true }).click()
+})
+
+test('accepts and downloads a valid story over 512 KB without changing the saved project', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  const originalProject = await readProject(page)
+  const puppetId = await firstPuppetId(page)
+  const dialogue = '這是一段完整保留的長旁白。'.repeat(14_000)
+  const source = JSON.stringify({
+    format: 'shadowplay-performance',
+    version: 1,
+    title: '超過舊檔上限的完整故事',
+    cast: [{ id: puppetId, name: '外部名字' }],
+    cues: [
+      { kind: 'scene', scene: 'traditional', duration: 0 },
+      { kind: 'enter', puppetId, x: 350, y: 450, duration: 0 },
+      { kind: 'narrate', text: dialogue, duration: 601 },
+    ],
+  })
+  expect(Buffer.byteLength(source)).toBeGreaterThan(512 * 1024)
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  await page.locator('.magic-theatre input[type=file]').setInputFiles({
+    name: 'large-valid-story.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(source),
+  })
+  await expect(page.getByRole('textbox', { name: '故事名稱' })).toHaveValue('超過舊檔上限的完整故事')
+  await expect(page.locator('.story-duration')).toHaveText('約 10:01')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '下載故事 JSON' }).click()
+  const download = await downloadPromise
+  const downloadPath = await download.path()
+  if (!downloadPath) throw new Error('Story download path unavailable')
+  expect((await stat(downloadPath)).size).toBeGreaterThan(512 * 1024)
+  const downloaded = JSON.parse(await readFile(downloadPath, 'utf8'))
+  expect(downloaded.cues.at(-1).text).toBe(dialogue)
+  await page.getByRole('button', { name: '回到皮影戲' }).click()
+  expect(await readProject(page)).toEqual(originalProject)
+})
+
+test('advances zero-duration cues and keeps a long timeline controllable', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  const puppetId = await firstPuppetId(page)
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  await importStory(page, JSON.stringify({
+    format: 'shadowplay-performance',
+    version: 1,
+    title: '瞬間切換與長時間演出',
+    cast: [{ id: puppetId, name: '小赤龍' }],
+    cues: [
+      { kind: 'scene', scene: 'traditional', duration: 0 },
+      { kind: 'enter', puppetId, x: 350, y: 450, duration: 0 },
+      { kind: 'narrate', text: '瞬間', duration: 0 },
+      { kind: 'move', puppetId, x: 700, y: 420, scale: 1.1, layer: 20, duration: 0 },
+      { kind: 'narrate', text: '接下來是長時間的旁白。', duration: 601 },
+    ],
+  }))
+  await page.getByRole('button', { name: '檢查故事並開始演出' }).click()
+  await page.getByRole('button', { name: '關閉朗讀' }).click()
+  const progress = page.getByRole('progressbar', { name: '故事進度' })
+  await expect(progress).toHaveAttribute('max', '601')
+  await page.getByRole('button', { name: '開始故事' }).click()
+  await expect(page.locator('.magic-subtitle p')).toHaveText('接下來是長時間的旁白。')
+  await expect.poll(async () => Number(await progress.getAttribute('value'))).toBeGreaterThan(0)
+  await page.getByRole('button', { name: '暫停', exact: true }).click()
+  const paused = await progress.getAttribute('value')
+  await page.waitForTimeout(200)
+  expect(await progress.getAttribute('value')).toBe(paused)
+  await page.getByRole('button', { name: '繼續', exact: true }).click()
+  await expect.poll(async () => Number(await progress.getAttribute('value'))).toBeGreaterThan(Number(paused))
+  await page.getByRole('button', { name: '從頭重播' }).click()
+  await expect(page.locator('.magic-subtitle p')).toHaveText('接下來是長時間的旁白。')
+  await page.getByRole('button', { name: '停止並離開' }).click()
+  await expect(page.getByRole('heading', { name: '誰來演故事？' })).toBeVisible()
 })
 
 test('uses every selected puppet in a cast larger than the old limit', async ({ page }) => {
@@ -312,6 +395,14 @@ test('uses every selected puppet in a cast larger than the old limit', async ({ 
   await page.getByRole('button', { name: '編一個故事草稿' }).click()
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(9)
   await expect(page.locator('.story-cue--enter')).toHaveCount(9)
+  const firstEntrance = page.locator('.story-cue--enter').first()
+  const canvas = page.locator('canvas.theatre-canvas')
+  const beforePlacementEdit = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
+  await firstEntrance.getByRole('spinbutton', { name: /大小倍率/ }).fill('0.65')
+  await firstEntrance.getByRole('spinbutton', { name: /圖層/ }).fill('7')
+  await expect(firstEntrance.locator('p')).toContainText('大小 65%')
+  await expect(firstEntrance.locator('p')).toContainText('第 7 層')
+  await expect.poll(() => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())).not.toBe(beforePlacementEdit)
   await page.getByRole('button', { name: '用外部 AI 幫我編' }).click()
   const prompt = await page.getByRole('textbox', { name: 'AI 導演指引' }).inputValue()
   expect(prompt.match(/\(id: /g)).toHaveLength(9)

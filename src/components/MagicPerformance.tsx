@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PuppetAsset, TheatreProject } from '../types'
-import { performanceDuration, speechDuration, type Performance } from '../lib/performance'
+import { performanceTimeline, speechDuration, type Performance } from '../lib/performance'
 import { actionFrameForCue, applyPerformanceCue, createPerformanceProject, subtitleForCue } from '../lib/performancePlayback'
 import { useNarrator } from '../hooks/useNarrator'
 import { TheatreStage, type ActionFrame } from './TheatreStage'
@@ -27,6 +27,8 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
   const [cueIndex, setCueIndex] = useState(0)
   const cueIndexRef = useRef(0)
   const cueElapsed = useRef(0)
+  const speechDeadline = useRef(0)
+  const speechRemaining = useRef(0)
   const cueBase = useRef(initialProject)
   const lastTimestamp = useRef<number | null>(null)
   const animationFrame = useRef(0)
@@ -46,7 +48,8 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
   const narrator = useNarrator()
   const { speak, cancel, pause: pauseNarration, resume: resumeNarration } = narrator
   const cues = performance.cues
-  const totalDuration = performanceDuration(performance)
+  const timeline = useMemo(() => performanceTimeline(performance), [performance])
+  const totalDuration = timeline.duration
   const currentCue = cues[cueIndex]
   const subtitle = status === 'ended' ? { speaker: '', text: '' } : subtitleForCue(currentCue, performance.cast)
   const bubble = showBubbles && status !== 'ended' && currentCue?.kind === 'say'
@@ -68,21 +71,31 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
     speechTimeout.current = null
   }, [])
 
-  const armSpeechTimeout = useCallback((cue: Performance['cues'][number]) => {
+  const armSpeechTimeout = useCallback((cue: Performance['cues'][number], deadline?: number) => {
     clearSpeechTimeout()
     if (cue.kind !== 'say' && cue.kind !== 'narrate') return
-    const timeout = Math.max(cue.duration + 15, speechDuration(cue.text) * 2 + 10)
-    speechTimeout.current = window.setTimeout(() => {
-      speechWarning.current = '朗讀等待逾時，故事將以字幕繼續。'
-      speechFinished.current = true
-      cancel()
-    }, timeout * 1000)
+    const targetDeadline = deadline ?? window.performance.now()
+      + Math.max(cue.duration + 15, speechDuration(cue.text) * 2 + 10) * 1000
+    speechDeadline.current = targetDeadline
+    speechRemaining.current = Math.max(0, targetDeadline - window.performance.now())
+    const arm = () => {
+      const remaining = targetDeadline - window.performance.now()
+      if (remaining <= 0) {
+        speechWarning.current = '朗讀等待逾時，故事將以字幕繼續。'
+        speechFinished.current = true
+        cancel()
+        return
+      }
+      speechTimeout.current = window.setTimeout(arm, Math.min(remaining, 60_000))
+    }
+    arm()
   }, [cancel, clearSpeechTimeout])
 
   const beginCue = useCallback((index: number) => {
     clearSpeechTimeout()
     if (index >= cues.length) {
       cueElapsed.current = 0
+      setElapsed(timeline.duration)
       setCueIndex(cues.length - 1)
       setActionFrame(null)
       cancel()
@@ -111,22 +124,25 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
           speechFinished.current = true
         },
       })
-      if (started) armSpeechTimeout(cue)
-      else speechFinished.current = true
+      if (started) {
+        speechDeadline.current = 0
+        armSpeechTimeout(cue)
+      } else speechFinished.current = true
     }
-  }, [assets, cancel, characterVoices, clearSpeechTimeout, cues, reducedMotion, speak, armSpeechTimeout, updateStage, updateStatus])
+  }, [assets, cancel, characterVoices, clearSpeechTimeout, cues, reducedMotion, speak, armSpeechTimeout, timeline.duration, updateStage, updateStatus])
 
   const tick = useCallback((timestamp: number) => {
     if (statusRef.current !== 'playing') return
     if (lastTimestamp.current === null) lastTimestamp.current = timestamp
-    const delta = Math.min(0.12, (timestamp - lastTimestamp.current) / 1000)
+    const delta = Math.max(0, timestamp - lastTimestamp.current)
     lastTimestamp.current = timestamp
     const cue = cues[cueIndexRef.current]
-    cueElapsed.current = Math.min(cue.duration, cueElapsed.current + delta)
-    const progress = cueElapsed.current / cue.duration
+    const durationMs = Math.round(cue.duration * 1000)
+    cueElapsed.current = Math.min(durationMs, cueElapsed.current + delta)
+    const progress = durationMs === 0 ? 1 : cueElapsed.current / durationMs
     updateStage(applyPerformanceCue(cueBase.current, cue, progress, assets, reducedMotion))
     setActionFrame(actionFrameForCue(cue, progress, reducedMotion))
-    setElapsed(cues.slice(0, cueIndexRef.current).reduce((sum, entry) => sum + entry.duration, 0) + cueElapsed.current)
+    setElapsed((timeline.offsets[cueIndexRef.current] + cueElapsed.current) / 1000)
     if (progress >= 1 && speechFinished.current) {
       updateStage(applyPerformanceCue(cueBase.current, cue, 1, assets, reducedMotion))
       beginCue(cueIndexRef.current + 1)
@@ -134,7 +150,7 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
     } else {
       animationFrame.current = requestAnimationFrame((time) => tickRef.current(time))
     }
-  }, [assets, beginCue, cues, reducedMotion, updateStage])
+  }, [assets, beginCue, cues, reducedMotion, timeline, updateStage])
   tickRef.current = tick
 
   const play = useCallback(() => {
@@ -147,7 +163,8 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
       beginCue(0)
     } else if (statusRef.current === 'paused') {
       resumeNarration()
-      armSpeechTimeout(cues[cueIndexRef.current])
+      speechDeadline.current = window.performance.now() + speechRemaining.current
+      armSpeechTimeout(cues[cueIndexRef.current], speechDeadline.current)
     }
     updateStatus('playing')
     lastTimestamp.current = null
@@ -159,6 +176,7 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
     if (statusRef.current !== 'playing') return
     updateStatus('paused')
     cancelAnimationFrame(animationFrame.current)
+    speechRemaining.current = Math.max(0, speechDeadline.current - window.performance.now())
     clearSpeechTimeout()
     pauseNarration()
   }, [clearSpeechTimeout, pauseNarration, updateStatus])
@@ -293,6 +311,7 @@ export function MagicPerformance({ performance, project, assets, backgroundImage
           speechBubble={bubble}
           backgroundImages={backgroundImages}
           interactive={false}
+          stagingAware
           onActionComplete={noop}
           onSelect={noop}
           onDragStart={noop}

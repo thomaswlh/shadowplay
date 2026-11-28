@@ -20,6 +20,8 @@ function isLocalPuppet(value: unknown): value is Record<string, unknown> & { id:
     && ['x', 'y', 'scale', 'rotation'].every((key) => typeof value[key] === 'number' && Number.isFinite(value[key]))
     && (value.scale as number) > 0
     && typeof value.flipX === 'boolean' && typeof value.visible === 'boolean' && typeof value.isExample === 'boolean'
+    && (value.role === undefined || value.role === 'character' || value.role === 'prop' || value.role === 'scenery')
+    && (value.layer === undefined || (typeof value.layer === 'number' && Number.isSafeInteger(value.layer)))
 }
 
 function isLocalBackground(value: unknown): value is Record<string, unknown> & { id: string; name: string; width: number; height: number } {
@@ -58,6 +60,8 @@ export function saveProjectState(project: TheatreProject): void {
       flipX: puppet.flipX,
       visible: puppet.visible,
       isExample: puppet.isExample,
+      ...(puppet.role ? { role: puppet.role } : {}),
+      ...(puppet.layer !== undefined ? { layer: puppet.layer } : {}),
     })),
     backgrounds: project.backgrounds?.map(({ id, name, width, height }) => ({ id, name, width, height })),
   }

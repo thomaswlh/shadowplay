@@ -1,0 +1,19 @@
+
+> shadowplay@0.2.0 test
+> vitest run src
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/Users/thomaswu/Workspace/shadowplay[39m
+
+ [32m✓[39m src/lib/stageMath.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/storage.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/projectBackup.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/performancePlayback.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/performance.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/imageProcessing.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+[2m   Start at [22m 21:02:15
+[2m   Duration [22m 148ms[2m (import 34%, tests 29%, transform 24%, worker 12%)[22m
+

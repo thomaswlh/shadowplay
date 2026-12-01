@@ -1,0 +1,14 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.innerText: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.magic-setup .section-heading > span')[22m
+
+    at /Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/phase-3-independent-audit-2026-11-27/browser-edge-probes.mjs:258:73 {
+  log: [ "  - waiting for locator('.magic-setup .section-heading > span')" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.3

@@ -1,0 +1,16 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '離開全螢幕', exact: true })[22m
+
+    at /Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/phase-3-independent-audit-2026-11-27/browser-workflow-audit.mjs:164:103 {
+  log: [
+    "  - waiting for getByRole('button', { name: '離開全螢幕', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.3

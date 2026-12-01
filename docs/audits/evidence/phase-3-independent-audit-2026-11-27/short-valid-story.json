@@ -1,0 +1,15 @@
+{
+  "format": "shadowplay-performance",
+  "version": 1,
+  "title": "一分鐘小冒險",
+  "cast": [{ "id": "example-1", "name": "小赤龍（示範）" }],
+  "cues": [
+    { "kind": "scene", "scene": "traditional", "duration": 1 },
+    { "kind": "narrate", "text": "小赤龍推開戲台的門，準備開始冒險。", "duration": 2.5 },
+    { "kind": "enter", "puppetId": "example-1", "x": 350, "y": 455, "from": "left", "duration": 0.6 },
+    { "kind": "say", "puppetId": "example-1", "text": "今天，我會找到最勇敢的自己！", "duration": 2.5 },
+    { "kind": "action", "puppetId": "example-1", "action": "jump", "duration": 0.8 },
+    { "kind": "exit", "puppetId": "example-1", "to": "right", "duration": 0.5 },
+    { "kind": "light", "intensity": 80, "silhouette": false, "duration": 1 }
+  ]
+}

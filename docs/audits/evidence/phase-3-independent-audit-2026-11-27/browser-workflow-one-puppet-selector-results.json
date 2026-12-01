@@ -1,0 +1,404 @@
+{
+  "startedAt": "2026-11-27T13:25:01.756Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "browser": "Google Chrome headless, isolated contexts",
+  "status": "failed",
+  "manual": {
+    "puppets": 3,
+    "originalDownload": "小赤龍（示範）-原圖.svg",
+    "processedDownload": "小赤龍（示範）-去背.png",
+    "backupFormat": "shadowplay-project",
+    "backupPuppets": 3,
+    "backupRestoredScene": "traditional"
+  },
+  "magic": {
+    "mainScreenMalformedErrorVisible": false,
+    "mainScreenMalformedErrorText": [],
+    "mainScreenNoticeAfterMalformedImport": false,
+    "fencedSyntheticImportAccepted": true,
+    "importedTitle": "小赤龍與月亮的襪子",
+    "importedDuration": "約 0:48",
+    "ctrlZChangedSavedProjectInMagicMode": true,
+    "ctrlZBefore": "{\"version\":1,\"puppets\":[{\"id\":\"example-1\",\"name\":\"小赤龍（示範）\",\"x\":410,\"y\":425,\"scale\":0.83,\"rotation\":10,\"flipX\":false,\"visible\":true,\"isExample\":true},{\"id\":\"example-2\",\"name\":\"月兔（示範）\",\"x\":745,\"y\":438,\"scale\":0.76,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true},{\"id\":\"example-3\",\"name\":\"會跳舞的花（示範）\",\"x\":605,\"y\":552,\"scale\":0.58,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true}],\"selectedId\":\"example-1\",\"scene\":\"traditional\",\"lighting\":{\"intensity\":76,\"softness\":38,\"silhouette\":false}}",
+    "ctrlZAfter": "{\"version\":1,\"puppets\":[{\"id\":\"example-1\",\"name\":\"小赤龍（示範）\",\"x\":410,\"y\":425,\"scale\":0.83,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true},{\"id\":\"example-2\",\"name\":\"月兔（示範）\",\"x\":745,\"y\":438,\"scale\":0.76,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true},{\"id\":\"example-3\",\"name\":\"會跳舞的花（示範）\",\"x\":605,\"y\":552,\"scale\":0.58,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true}],\"selectedId\":\"example-1\",\"scene\":\"traditional\",\"lighting\":{\"intensity\":76,\"softness\":38,\"silhouette\":false}}",
+    "zhVoices": [
+      {
+        "name": "Eddy (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Eddy (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Flo (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Flo (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Grandma (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Grandma (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Grandpa (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Grandpa (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Meijia",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Reed (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Reed (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Rocko (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Rocko (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Sandy (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Sandy (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Shelley (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Shelley (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Tingting",
+        "lang": "zh-CN",
+        "localService": true
+      }
+    ],
+    "playingProgress": 3.0666000000000007,
+    "pause": {
+      "pausedAt": 3.1999000000000004,
+      "pausedAfterWait": 3.1999000000000004,
+      "stable": true,
+      "speechAtPause": [
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 5055
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 5055
+        },
+        {
+          "event": "speak",
+          "text": "小赤龍帶著一朵會唱歌的雲，潛進安靜的海底。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 5056
+        },
+        {
+          "event": "pause",
+          "text": "",
+          "voice": "",
+          "at": 6294
+        }
+      ]
+    },
+    "resumeAdvanced": true,
+    "restartReset": true,
+    "fullscreenEntered": true,
+    "completed": true,
+    "completedProgress": 48,
+    "replayRestarted": true,
+    "playbackLeftSavedProjectUnchanged": true,
+    "speechEvents": [
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 5055
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 5055
+      },
+      {
+        "event": "speak",
+        "text": "小赤龍帶著一朵會唱歌的雲，潛進安靜的海底。",
+        "voice": "Eddy (Chinese (Taiwan))",
+        "at": 5056
+      },
+      {
+        "event": "pause",
+        "text": "",
+        "voice": "",
+        "at": 6294
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 7307
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 7977
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 7977
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 10038
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 10038
+      },
+      {
+        "event": "speak",
+        "text": "小赤龍帶著一朵會唱歌的雲，潛進安靜的海底。",
+        "voice": "Eddy (Chinese (Taiwan))",
+        "at": 10039
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 17637
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 17637
+      },
+      {
+        "event": "speak",
+        "text": "小雲，唱一首歌，幫月亮找到牠的襪子吧！",
+        "voice": "Eddy (Chinese (Taiwan))",
+        "at": 17638
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 25271
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 25271
+      },
+      {
+        "event": "speak",
+        "text": "歌聲鑽進貝殼，貝殼一張嘴，吐出一隻星星襪。",
+        "voice": "Eddy (Chinese (Taiwan))",
+        "at": 25271
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 34169
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 34169
+      },
+      {
+        "event": "speak",
+        "text": "找到了！月亮一定會很開心。",
+        "voice": "Eddy (Chinese (Taiwan))",
+        "at": 34170
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 38236
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 38236
+      },
+      {
+        "event": "speak",
+        "text": "小赤龍把襪子交給雲，雲輕輕升回夜空。",
+        "voice": "Eddy (Chinese (Taiwan))",
+        "at": 38236
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 45169
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 45169
+      },
+      {
+        "event": "speak",
+        "text": "下次我們再去海底開演唱會！",
+        "voice": "Eddy (Chinese (Taiwan))",
+        "at": 45169
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 49236
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 49236
+      },
+      {
+        "event": "speak",
+        "text": "月亮穿上星星襪，海底響起快樂的歌。",
+        "voice": "Eddy (Chinese (Taiwan))",
+        "at": 49236
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 56936
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 56936
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 57554
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 57554
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 57622
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 57622
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 57624
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 57624
+      },
+      {
+        "event": "cancel",
+        "text": "",
+        "voice": "",
+        "at": 57624
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "voice": "",
+        "at": 57624
+      }
+    ]
+  },
+  "mobile": {
+    "viewport": [
+      390,
+      844
+    ],
+    "document": [
+      390,
+      2166
+    ],
+    "horizontalOverflow": false,
+    "visibleButtonMinimumHeight": 44
+  },
+  "onePuppetExample": {},
+  "inputSafety": {},
+  "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /會跳舞的花（示範） 第/ })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-pressed=\"false\" class=\"puppet-select\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div class=\"modal-backdrop\">…</div> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div class=\"modal-backdrop\">…</div> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    56 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <div class=\"modal-backdrop\">…</div> intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at /Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/phase-3-independent-audit-2026-11-27/browser-workflow-audit.mjs:207:49",
+  "consoleErrors": [],
+  "externalRequests": [],
+  "finishedAt": "2026-11-27T13:26:30.562Z"
+}

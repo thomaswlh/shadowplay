@@ -1,0 +1,641 @@
+{
+  "startedAt": "2026-11-27T13:38:19.781Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "browser": "Google Chrome headless, isolated contexts",
+  "status": "passed",
+  "narration": {
+    "firstCue": {
+      "openingSubtitleVisible": true,
+      "openingSpoken": false,
+      "laterCueSpoken": true,
+      "progress": 4.2667,
+      "events": [
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 3679
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 3679
+        },
+        {
+          "event": "speak",
+          "text": "第二句應該被朗讀。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 3679
+        },
+        {
+          "event": "utterance-start",
+          "text": "第二句應該被朗讀。",
+          "error": "",
+          "at": 3696
+        }
+      ]
+    },
+    "longSpeech": {
+      "longLineLength": 180,
+      "configuredDuration": 2.5,
+      "nextCueStartedAt": 10877,
+      "millisecondsBeforeNextSpeech": 3433,
+      "cancelledBeforeNextSpeech": true,
+      "firstUtteranceEndedBeforeNextSpeech": false,
+      "events": [
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 3679
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 3679
+        },
+        {
+          "event": "speak",
+          "text": "第二句應該被朗讀。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 3679
+        },
+        {
+          "event": "utterance-start",
+          "text": "第二句應該被朗讀。",
+          "error": "",
+          "at": 3696
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4950
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4950
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "utterance-error",
+          "text": "第二句應該被朗讀。",
+          "error": "interrupted",
+          "at": 4979
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 7444
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 7444
+        },
+        {
+          "event": "speak",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 7444
+        },
+        {
+          "event": "utterance-start",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "error": "",
+          "at": 7447
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10877
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10877
+        },
+        {
+          "event": "speak",
+          "text": "下一句打斷前一句。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 10877
+        },
+        {
+          "event": "utterance-error",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "error": "interrupted",
+          "at": 10879
+        },
+        {
+          "event": "utterance-start",
+          "text": "下一句打斷前一句。",
+          "error": "",
+          "at": 10880
+        }
+      ]
+    },
+    "midCueToggle": {
+      "speakCountBefore": 4,
+      "speakCountAfter": 4,
+      "currentLineRetried": false,
+      "subtitleStillVisible": true,
+      "progress": 1.4999000000000016,
+      "events": [
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 3679
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 3679
+        },
+        {
+          "event": "speak",
+          "text": "第二句應該被朗讀。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 3679
+        },
+        {
+          "event": "utterance-start",
+          "text": "第二句應該被朗讀。",
+          "error": "",
+          "at": 3696
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4950
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4950
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "utterance-error",
+          "text": "第二句應該被朗讀。",
+          "error": "interrupted",
+          "at": 4979
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 7444
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 7444
+        },
+        {
+          "event": "speak",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 7444
+        },
+        {
+          "event": "utterance-start",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "error": "",
+          "at": 7447
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10877
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10877
+        },
+        {
+          "event": "speak",
+          "text": "下一句打斷前一句。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 10877
+        },
+        {
+          "event": "utterance-error",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "error": "interrupted",
+          "at": 10879
+        },
+        {
+          "event": "utterance-start",
+          "text": "下一句打斷前一句。",
+          "error": "",
+          "at": 10880
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10947
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10947
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10948
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10948
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10948
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10948
+        },
+        {
+          "event": "utterance-error",
+          "text": "下一句打斷前一句。",
+          "error": "interrupted",
+          "at": 10978
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 12344
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 12344
+        },
+        {
+          "event": "speak",
+          "text": "這一句正在朗讀時，志工關閉再開啟朗讀。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 12344
+        },
+        {
+          "event": "utterance-start",
+          "text": "這一句正在朗讀時，志工關閉再開啟朗讀。",
+          "error": "",
+          "at": 12345
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 12412
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 12412
+        },
+        {
+          "event": "utterance-error",
+          "text": "這一句正在朗讀時，志工關閉再開啟朗讀。",
+          "error": "interrupted",
+          "at": 12444
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 12481
+        }
+      ]
+    },
+    "errors": []
+  },
+  "fullscreen": {
+    "apiAvailable": false,
+    "fullscreenElement": false,
+    "errors": [
+      "O.current?.requestFullscreen is not a function"
+    ]
+  },
+  "promptCast": {
+    "selectedCheckboxes": 2,
+    "uncheckedPuppetStillInPrompt": true,
+    "prompt": "你是兒童皮影戲導演。請用 6 到 12 歲孩子聽得懂的繁體中文，把孩子的想法編成 1 到 3 分鐘、溫柔有趣的短故事。只使用提供的角色，不可生成新角色、圖片、網址或程式。\n\n孩子點子：請給孩子一個溫柔的驚喜。\n故事名稱：小赤龍（示範）的月光冰淇淋\n可用角色：小赤龍（示範） (id: example-1)、月兔（示範） (id: example-2)、會跳舞的花（示範） (id: example-3)\n\n只輸出完整 JSON，不要 Markdown、解說或程式碼區塊。格式：\n{\n  \"format\": \"shadowplay-performance\",\n  \"version\": 1,\n  \"title\": \"故事名稱\",\n  \"cast\": [{ \"id\": \"角色id\", \"name\": \"角色名字\" }],\n  \"cues\": [\n    { \"kind\": \"scene\", \"scene\": \"traditional\", \"duration\": 2 },\n    { \"kind\": \"narrate\", \"text\": \"旁白\", \"duration\": 5 },\n    { \"kind\": \"enter\", \"puppetId\": \"角色id\", \"x\": 350, \"y\": 450, \"from\": \"left\", \"duration\": 1.5 },\n    { \"kind\": \"move\", \"puppetId\": \"角色id\", \"x\": 650, \"y\": 420, \"duration\": 2.5 },\n    { \"kind\": \"action\", \"puppetId\": \"角色id\", \"action\": \"jump\", \"duration\": 0.8 },\n    { \"kind\": \"say\", \"puppetId\": \"角色id\", \"text\": \"台詞\", \"duration\": 5 },\n    { \"kind\": \"light\", \"intensity\": 76, \"silhouette\": false, \"duration\": 1 },\n    { \"kind\": \"exit\", \"puppetId\": \"角色id\", \"to\": \"right\", \"duration\": 1.5 }\n  ]\n}\n\n規則：scene 只能用 traditional、moonlight、storybook。action 只能用 jump 或 wiggle。enter 的 from 與 exit 的 to 用 left 或 right。x 介於 170 到 1030，y 介於 130 到 625。台詞最多 180 字，旁白最多 220 字。單句 duration：台詞與旁白 2.5 到 16 秒，進場 0.6 到 4 秒，移動 0.6 到 5 秒，退場 0.5 到 3 秒，換景 1 到 6 秒。每句只做一件事，3 到 60 段，總長不超過 180 秒。至少包含開場、問題、合作與快樂結尾。",
+    "errors": []
+  },
+  "castLimit": {
+    "projectPuppets": 8,
+    "importedCast": 8,
+    "selectedAfterImport": 8,
+    "label": "最多 6 個",
+    "acceptedForPlayback": true,
+    "errors": []
+  },
+  "responsive": [
+    {
+      "width": 320,
+      "height": 900,
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "layoutDisplay": "flex",
+      "gridColumns": "280px minmax(0px, 1fr)",
+      "setup": {
+        "x": 0,
+        "y": 1291.328125,
+        "width": 320,
+        "height": 910.3125,
+        "order": "2"
+      },
+      "preview": {
+        "x": 0,
+        "y": 131.1875,
+        "width": 320,
+        "height": 1160.140625,
+        "order": "1"
+      },
+      "ideaY": 1589.328125,
+      "storyReviewY": 416.9375,
+      "storyReviewBeforeIdea": true
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "layoutDisplay": "flex",
+      "gridColumns": "280px minmax(0px, 1fr)",
+      "setup": {
+        "x": 0,
+        "y": 1307.078125,
+        "width": 390,
+        "height": 859.3125,
+        "order": "2"
+      },
+      "preview": {
+        "x": 0,
+        "y": 132.1875,
+        "width": 390,
+        "height": 1174.890625,
+        "order": "1"
+      },
+      "ideaY": 1605.078125,
+      "storyReviewY": 461.6875,
+      "storyReviewBeforeIdea": true
+    },
+    {
+      "width": 600,
+      "height": 900,
+      "documentWidth": 600,
+      "horizontalOverflow": false,
+      "layoutDisplay": "flex",
+      "gridColumns": "280px minmax(0px, 1fr)",
+      "setup": {
+        "x": 0,
+        "y": 1438.328125,
+        "width": 600,
+        "height": 840.125,
+        "order": "2"
+      },
+      "preview": {
+        "x": 0,
+        "y": 132.1875,
+        "width": 600,
+        "height": 1306.140625,
+        "order": "1"
+      },
+      "ideaY": 1736.328125,
+      "storyReviewY": 592.9375,
+      "storyReviewBeforeIdea": true
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "documentWidth": 768,
+      "horizontalOverflow": false,
+      "layoutDisplay": "flex",
+      "gridColumns": "280px minmax(0px, 1fr)",
+      "setup": {
+        "x": 0,
+        "y": 1483.140625,
+        "width": 768,
+        "height": 565.3125,
+        "order": "2"
+      },
+      "preview": {
+        "x": 0,
+        "y": 144,
+        "width": 768,
+        "height": 1339.140625,
+        "order": "1"
+      },
+      "ideaY": 1484.140625,
+      "storyReviewY": 714.75,
+      "storyReviewBeforeIdea": true
+    },
+    {
+      "width": 860,
+      "height": 900,
+      "documentWidth": 860,
+      "horizontalOverflow": false,
+      "layoutDisplay": "flex",
+      "gridColumns": "280px minmax(0px, 1fr)",
+      "setup": {
+        "x": 0,
+        "y": 1540.640625,
+        "width": 860,
+        "height": 565.3125,
+        "order": "2"
+      },
+      "preview": {
+        "x": 0,
+        "y": 144,
+        "width": 860,
+        "height": 1396.640625,
+        "order": "1"
+      },
+      "ideaY": 1541.640625,
+      "storyReviewY": 772.25,
+      "storyReviewBeforeIdea": true
+    },
+    {
+      "width": 900,
+      "height": 900,
+      "documentWidth": 900,
+      "horizontalOverflow": false,
+      "layoutDisplay": "grid",
+      "gridColumns": "280px 620px",
+      "setup": {
+        "x": 0,
+        "y": 81,
+        "width": 280,
+        "height": 822,
+        "order": "0"
+      },
+      "preview": {
+        "x": 280,
+        "y": 81,
+        "width": 620,
+        "height": 1256.640625,
+        "order": "0"
+      },
+      "ideaY": 382,
+      "storyReviewY": 569.25,
+      "storyReviewBeforeIdea": false
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "documentWidth": 1024,
+      "horizontalOverflow": false,
+      "layoutDisplay": "grid",
+      "gridColumns": "280px 744px",
+      "setup": {
+        "x": 0,
+        "y": 81,
+        "width": 280,
+        "height": 822,
+        "order": "0"
+      },
+      "preview": {
+        "x": 280,
+        "y": 81,
+        "width": 744,
+        "height": 1334.140625,
+        "order": "0"
+      },
+      "ideaY": 382,
+      "storyReviewY": 646.75,
+      "storyReviewBeforeIdea": false
+    },
+    {
+      "width": 1200,
+      "height": 900,
+      "documentWidth": 1200,
+      "horizontalOverflow": false,
+      "layoutDisplay": "grid",
+      "gridColumns": "320px 880px",
+      "setup": {
+        "x": 0,
+        "y": 84,
+        "width": 320,
+        "height": 822,
+        "order": "0"
+      },
+      "preview": {
+        "x": 320,
+        "y": 84,
+        "width": 880,
+        "height": 1412.140625,
+        "order": "0"
+      },
+      "ideaY": 385,
+      "storyReviewY": 727.75,
+      "storyReviewBeforeIdea": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "layoutDisplay": "grid",
+      "gridColumns": "320px 1120px",
+      "setup": {
+        "x": 0,
+        "y": 84,
+        "width": 320,
+        "height": 822,
+        "order": "0"
+      },
+      "preview": {
+        "x": 320,
+        "y": 84,
+        "width": 1120,
+        "height": 1570.140625,
+        "order": "0"
+      },
+      "ideaY": 385,
+      "storyReviewY": 885.75,
+      "storyReviewBeforeIdea": false
+    }
+  ],
+  "externalRequests": [],
+  "responsiveErrors": [],
+  "finishedAt": "2026-11-27T13:38:36.846Z"
+}

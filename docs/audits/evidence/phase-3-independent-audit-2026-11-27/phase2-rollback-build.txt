@@ -1,0 +1,14 @@
+
+> shadowplay@0.2.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 29 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.68 kB │ gzip:  0.43 kB
+dist/assets/index-k3Kq35mt.css   20.09 kB │ gzip:  5.11 kB
+dist/assets/index-Dvb2hjID.js   281.76 kB │ gzip: 88.58 kB
+
+✓ built in 256ms

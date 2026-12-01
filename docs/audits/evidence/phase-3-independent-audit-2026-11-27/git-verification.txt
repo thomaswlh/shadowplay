@@ -1,0 +1,65 @@
+ShadowPlay Phase 3 independent audit: Git verification
+Date: 2026-11-27
+
+INITIAL STATE
+$ git status --short
+(no output; clean)
+
+$ git rev-parse HEAD
+ada238f8c97c52fa067dda0cafec9a7a20dc84f5
+
+$ git rev-parse 'phase-2-workshop-rc1^{commit}'
+cc4b8b0b3ac97f6899f01d9d0ba31a893a81fb5a
+
+PHASE 2 TO PHASE 3 DIFF
+$ git diff --stat phase-2-workshop-rc1..HEAD
+16 files changed, 2062 insertions(+), 15 deletions(-)
+
+$ git diff --name-only phase-2-workshop-rc1..HEAD -- package.json package-lock.json
+(no output; dependency manifests unchanged)
+
+$ git diff --check phase-2-workshop-rc1..HEAD
+(no output; passed)
+
+ROLLBACK WORKTREE CHECK BEFORE REMOVAL
+$ git -C /tmp/shadowplay-phase-2-audit status --short
+(no output; clean)
+
+$ git worktree remove /tmp/shadowplay-phase-2-audit
+(no output; succeeded)
+
+FINAL STATE
+$ git status --short
+?? docs/audits/evidence/phase-3-independent-audit-2026-11-27/
+?? docs/audits/shadowplay-phase-3-independent-audit.md
+
+$ git diff --stat
+(no output; no tracked-file modifications)
+
+$ git diff --name-only
+(no output; no tracked-file modifications)
+
+$ git diff --check
+(no output; passed)
+
+$ git rev-parse HEAD
+ada238f8c97c52fa067dda0cafec9a7a20dc84f5
+
+$ git rev-parse 'phase-2-workshop-rc1^{commit}'
+cc4b8b0b3ac97f6899f01d9d0ba31a893a81fb5a
+
+$ git worktree list --porcelain
+worktree /Users/thomaswu/Workspace/shadowplay
+HEAD ada238f8c97c52fa067dda0cafec9a7a20dc84f5
+branch refs/heads/feature/ai-magic-theatre
+
+$ test ! -e /tmp/shadowplay-phase-2-audit
+(no output; passed)
+
+$ ps -ax -o pid=,ppid=,command= | grep -E 'vite preview|playwright|shadowplay-phase-2-audit' | grep -v grep
+(no output; no audit server or test process remained)
+
+RESULT
+Only the requested audit report and its separate evidence directory were added.
+No application source, dependency manifest, test, branch, tag, commit, deployment, or stored artwork was changed.
+No commit, push, or deployment was performed.

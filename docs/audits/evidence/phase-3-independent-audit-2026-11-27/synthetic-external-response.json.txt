@@ -1,0 +1,25 @@
+```json
+{
+  "format": "shadowplay-performance",
+  "version": 1,
+  "title": "小赤龍與月亮的襪子",
+  "cast": [{ "id": "example-1", "name": "小赤龍（示範）" }],
+  "cues": [
+    { "kind": "scene", "scene": "moonlight", "duration": 2 },
+    { "kind": "narrate", "text": "小赤龍帶著一朵會唱歌的雲，潛進安靜的海底。", "duration": 6 },
+    { "kind": "enter", "puppetId": "example-1", "x": 350, "y": 455, "from": "left", "duration": 1.5 },
+    { "kind": "say", "puppetId": "example-1", "text": "小雲，唱一首歌，幫月亮找到牠的襪子吧！", "duration": 5 },
+    { "kind": "move", "puppetId": "example-1", "x": 610, "y": 420, "duration": 2.5 },
+    { "kind": "narrate", "text": "歌聲鑽進貝殼，貝殼一張嘴，吐出一隻星星襪。", "duration": 6 },
+    { "kind": "scene", "scene": "storybook", "duration": 2 },
+    { "kind": "action", "puppetId": "example-1", "action": "wiggle", "duration": 0.7 },
+    { "kind": "say", "puppetId": "example-1", "text": "找到了！月亮一定會很開心。", "duration": 4 },
+    { "kind": "narrate", "text": "小赤龍把襪子交給雲，雲輕輕升回夜空。", "duration": 6 },
+    { "kind": "action", "puppetId": "example-1", "action": "jump", "duration": 0.8 },
+    { "kind": "say", "puppetId": "example-1", "text": "下次我們再去海底開演唱會！", "duration": 4 },
+    { "kind": "narrate", "text": "月亮穿上星星襪，海底響起快樂的歌。", "duration": 5 },
+    { "kind": "exit", "puppetId": "example-1", "to": "right", "duration": 1.5 },
+    { "kind": "light", "intensity": 82, "silhouette": false, "duration": 1 }
+  ]
+}
+```

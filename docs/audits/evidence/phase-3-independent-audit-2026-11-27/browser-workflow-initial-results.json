@@ -1,0 +1,124 @@
+{
+  "startedAt": "2026-11-27T13:15:35.600Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "browser": "Google Chrome headless, isolated contexts",
+  "status": "failed",
+  "manual": {
+    "puppets": 3,
+    "originalDownload": "小赤龍（示範）-原圖.svg",
+    "processedDownload": "小赤龍（示範）-去背.png",
+    "backupFormat": "shadowplay-project",
+    "backupPuppets": 3,
+    "backupRestoredScene": "traditional"
+  },
+  "magic": {
+    "mainScreenMalformedErrorVisible": false,
+    "mainScreenMalformedErrorText": [],
+    "mainScreenNoticeAfterMalformedImport": false,
+    "fencedSyntheticImportAccepted": true,
+    "importedTitle": "小赤龍與月亮的襪子",
+    "importedDuration": "約 0:48",
+    "ctrlZChangedSavedProjectInMagicMode": true,
+    "ctrlZBefore": "{\"version\":1,\"puppets\":[{\"id\":\"example-1\",\"name\":\"小赤龍（示範）\",\"x\":410,\"y\":425,\"scale\":0.83,\"rotation\":10,\"flipX\":false,\"visible\":true,\"isExample\":true},{\"id\":\"example-2\",\"name\":\"月兔（示範）\",\"x\":745,\"y\":438,\"scale\":0.76,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true},{\"id\":\"example-3\",\"name\":\"會跳舞的花（示範）\",\"x\":605,\"y\":552,\"scale\":0.58,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true}],\"selectedId\":\"example-1\",\"scene\":\"traditional\",\"lighting\":{\"intensity\":76,\"softness\":38,\"silhouette\":false}}",
+    "ctrlZAfter": "{\"version\":1,\"puppets\":[{\"id\":\"example-1\",\"name\":\"小赤龍（示範）\",\"x\":410,\"y\":425,\"scale\":0.83,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true},{\"id\":\"example-2\",\"name\":\"月兔（示範）\",\"x\":745,\"y\":438,\"scale\":0.76,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true},{\"id\":\"example-3\",\"name\":\"會跳舞的花（示範）\",\"x\":605,\"y\":552,\"scale\":0.58,\"rotation\":0,\"flipX\":false,\"visible\":true,\"isExample\":true}],\"selectedId\":\"example-1\",\"scene\":\"traditional\",\"lighting\":{\"intensity\":76,\"softness\":38,\"silhouette\":false}}",
+    "zhVoices": [
+      {
+        "name": "Eddy (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Eddy (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Flo (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Flo (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Grandma (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Grandma (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Grandpa (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Grandpa (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Meijia",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Reed (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Reed (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Rocko (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Rocko (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Sandy (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Sandy (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Shelley (Chinese (China mainland))",
+        "lang": "zh-CN",
+        "localService": true
+      },
+      {
+        "name": "Shelley (Chinese (Taiwan))",
+        "lang": "zh-TW",
+        "localService": true
+      },
+      {
+        "name": "Tingting",
+        "lang": "zh-CN",
+        "localService": true
+      }
+    ]
+  },
+  "mobile": {},
+  "onePuppetExample": {},
+  "inputSafety": {},
+  "error": "page.waitForFunction: Timeout 30000ms exceeded.\n    at /Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/phase-3-independent-audit-2026-11-27/browser-workflow-audit.mjs:140:14",
+  "consoleErrors": [],
+  "externalRequests": [],
+  "finishedAt": "2026-11-27T13:16:11.213Z"
+}

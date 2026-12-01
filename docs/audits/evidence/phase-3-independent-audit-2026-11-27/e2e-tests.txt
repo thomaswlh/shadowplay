@@ -1,0 +1,23 @@
+
+> shadowplay@0.2.0 test:e2e
+> playwright test --output=docs/audits/evidence/phase-3-independent-audit-2026-11-27/playwright-results
+
+
+Running 14 tests using 1 worker
+
+  ✓   1 tests/magic-theatre.spec.ts:90:1 › prepares, edits, validates, and controls a story without changing the saved project (3.7s)
+  ✓   2 tests/magic-theatre.spec.ts:177:1 › supports keyboard playback, narration fallback, and fullscreen controls (1.3s)
+  ✓   3 tests/magic-theatre.spec.ts:213:1 › offers a recoverable empty state and routes to artwork import (1.1s)
+  ✓   4 tests/magic-theatre.spec.ts:231:1 › production plays an imported prepared story to completion with external internet blocked (12.9s)
+  ✓   5 tests/magic-theatre.spec.ts:273:3 › mobile magic theatre › reflows preparation, import, and playback without overflow (1.5s)
+  ✓   6 tests/theatre.spec.ts:165:1 › desktop performance controls, independent dragging, undo, and recovery (2.4s)
+  ✓   7 tests/theatre.spec.ts:241:1 › photo import, imperfect cleanup, brush repair, original preservation, and reload (2.9s)
+  ✓   8 tests/theatre.spec.ts:335:1 › import crop, broad mask, sampled background, and projection preview are reversible (1.8s)
+  ✓   9 tests/theatre.spec.ts:375:1 › presentation keeps performance controls and exits cleanly (2.3s)
+  ✓  10 tests/theatre.spec.ts:413:3 › mobile › reflows without overflow and keeps touch targets usable (829ms)
+  ✓  11 tests/theatre.spec.ts:441:1 › one unreadable puppet does not block the remaining cast (514ms)
+  ✓  12 tests/theatre.spec.ts:470:1 › portable project backup restores artwork and stage settings (665ms)
+  ✓  13 tests/theatre.spec.ts:491:1 › production app performs with external internet blocked and local server available (590ms)
+  ✓  14 tests/theatre.spec.ts:514:1 › production startup removes only legacy ShadowPlay workers and caches (343ms)
+
+  14 passed (34.7s)

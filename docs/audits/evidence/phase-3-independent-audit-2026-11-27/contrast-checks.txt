@@ -1,0 +1,30 @@
+ratio: 15.06:1
+normal text (4.5:1): PASS
+large text  (3.0:1): PASS
+ratio: 9.47:1
+normal text (4.5:1): PASS
+large text  (3.0:1): PASS
+ratio: 8.60:1
+normal text (4.5:1): PASS
+large text  (3.0:1): PASS
+ratio: 6.76:1
+normal text (4.5:1): PASS
+large text  (3.0:1): PASS
+ratio: 11.75:1
+normal text (4.5:1): PASS
+large text  (3.0:1): PASS
+ratio: 6.91:1
+normal text (4.5:1): PASS
+large text  (3.0:1): PASS
+ratio: 5.73:1
+normal text (4.5:1): PASS
+large text  (3.0:1): PASS
+ratio: 13.57:1
+normal text (4.5:1): PASS
+large text  (3.0:1): PASS
+ratio: 2.02:1
+normal text (4.5:1): FAIL
+large text  (3.0:1): FAIL
+ratio: 2.86:1
+normal text (4.5:1): FAIL
+large text  (3.0:1): FAIL

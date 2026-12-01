@@ -1,0 +1,408 @@
+{
+  "startedAt": "2026-11-27T13:37:06.040Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "browser": "Google Chrome headless, isolated contexts",
+  "status": "failed",
+  "narration": {
+    "firstCue": {
+      "openingSubtitleVisible": true,
+      "openingSpoken": false,
+      "laterCueSpoken": true,
+      "progress": 4.2665,
+      "events": [
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 3680
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 3680
+        },
+        {
+          "event": "speak",
+          "text": "第二句應該被朗讀。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 3683
+        },
+        {
+          "event": "utterance-start",
+          "text": "第二句應該被朗讀。",
+          "error": "",
+          "at": 3699
+        }
+      ]
+    },
+    "longSpeech": {
+      "longLineLength": 180,
+      "configuredDuration": 2.5,
+      "nextCueStartedAt": 10813,
+      "millisecondsBeforeNextSpeech": 3401,
+      "cancelledBeforeNextSpeech": true,
+      "firstUtteranceEndedBeforeNextSpeech": false,
+      "events": [
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 3680
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 3680
+        },
+        {
+          "event": "speak",
+          "text": "第二句應該被朗讀。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 3683
+        },
+        {
+          "event": "utterance-start",
+          "text": "第二句應該被朗讀。",
+          "error": "",
+          "at": 3699
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4953
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4953
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4954
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4954
+        },
+        {
+          "event": "utterance-error",
+          "text": "第二句應該被朗讀。",
+          "error": "interrupted",
+          "at": 4980
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 7412
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 7412
+        },
+        {
+          "event": "speak",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 7412
+        },
+        {
+          "event": "utterance-start",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "error": "",
+          "at": 7417
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10813
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10813
+        },
+        {
+          "event": "speak",
+          "text": "下一句打斷前一句。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 10813
+        },
+        {
+          "event": "utterance-error",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "error": "interrupted",
+          "at": 10815
+        },
+        {
+          "event": "utterance-start",
+          "text": "下一句打斷前一句。",
+          "error": "",
+          "at": 10816
+        }
+      ]
+    },
+    "midCueToggle": {
+      "speakCountBefore": 4,
+      "speakCountAfter": 4,
+      "currentLineRetried": false,
+      "subtitleStillVisible": true,
+      "progress": 1.5,
+      "events": [
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 3680
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 3680
+        },
+        {
+          "event": "speak",
+          "text": "第二句應該被朗讀。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 3683
+        },
+        {
+          "event": "utterance-start",
+          "text": "第二句應該被朗讀。",
+          "error": "",
+          "at": 3699
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4952
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4953
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4953
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 4954
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 4954
+        },
+        {
+          "event": "utterance-error",
+          "text": "第二句應該被朗讀。",
+          "error": "interrupted",
+          "at": 4980
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 7412
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 7412
+        },
+        {
+          "event": "speak",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 7412
+        },
+        {
+          "event": "utterance-start",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "error": "",
+          "at": 7417
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10813
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10813
+        },
+        {
+          "event": "speak",
+          "text": "下一句打斷前一句。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 10813
+        },
+        {
+          "event": "utterance-error",
+          "text": "這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。這是一句刻意寫得很長、需要超過兩點五秒才能朗讀完的角色台詞。",
+          "error": "interrupted",
+          "at": 10815
+        },
+        {
+          "event": "utterance-start",
+          "text": "下一句打斷前一句。",
+          "error": "",
+          "at": 10816
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10884
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10884
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10885
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10885
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 10885
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 10885
+        },
+        {
+          "event": "utterance-error",
+          "text": "下一句打斷前一句。",
+          "error": "interrupted",
+          "at": 10914
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 12280
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 12280
+        },
+        {
+          "event": "speak",
+          "text": "這一句正在朗讀時，志工關閉再開啟朗讀。",
+          "voice": "Eddy (Chinese (Taiwan))",
+          "at": 12280
+        },
+        {
+          "event": "utterance-start",
+          "text": "這一句正在朗讀時，志工關閉再開啟朗讀。",
+          "error": "",
+          "at": 12282
+        },
+        {
+          "event": "cancel",
+          "text": "",
+          "voice": "",
+          "at": 12353
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 12353
+        },
+        {
+          "event": "utterance-error",
+          "text": "這一句正在朗讀時，志工關閉再開啟朗讀。",
+          "error": "interrupted",
+          "at": 12381
+        },
+        {
+          "event": "resume",
+          "text": "",
+          "voice": "",
+          "at": 12418
+        }
+      ]
+    },
+    "errors": []
+  },
+  "fullscreen": {
+    "apiAvailable": false,
+    "fullscreenElement": false,
+    "errors": [
+      "O.current?.requestFullscreen is not a function"
+    ]
+  },
+  "promptCast": {
+    "selectedCheckboxes": 2,
+    "uncheckedPuppetStillInPrompt": true,
+    "prompt": "你是兒童皮影戲導演。請用 6 到 12 歲孩子聽得懂的繁體中文，把孩子的想法編成 1 到 3 分鐘、溫柔有趣的短故事。只使用提供的角色，不可生成新角色、圖片、網址或程式。\n\n孩子點子：請給孩子一個溫柔的驚喜。\n故事名稱：小赤龍（示範）的月光冰淇淋\n可用角色：小赤龍（示範） (id: example-1)、月兔（示範） (id: example-2)、會跳舞的花（示範） (id: example-3)\n\n只輸出完整 JSON，不要 Markdown、解說或程式碼區塊。格式：\n{\n  \"format\": \"shadowplay-performance\",\n  \"version\": 1,\n  \"title\": \"故事名稱\",\n  \"cast\": [{ \"id\": \"角色id\", \"name\": \"角色名字\" }],\n  \"cues\": [\n    { \"kind\": \"scene\", \"scene\": \"traditional\", \"duration\": 2 },\n    { \"kind\": \"narrate\", \"text\": \"旁白\", \"duration\": 5 },\n    { \"kind\": \"enter\", \"puppetId\": \"角色id\", \"x\": 350, \"y\": 450, \"from\": \"left\", \"duration\": 1.5 },\n    { \"kind\": \"move\", \"puppetId\": \"角色id\", \"x\": 650, \"y\": 420, \"duration\": 2.5 },\n    { \"kind\": \"action\", \"puppetId\": \"角色id\", \"action\": \"jump\", \"duration\": 0.8 },\n    { \"kind\": \"say\", \"puppetId\": \"角色id\", \"text\": \"台詞\", \"duration\": 5 },\n    { \"kind\": \"light\", \"intensity\": 76, \"silhouette\": false, \"duration\": 1 },\n    { \"kind\": \"exit\", \"puppetId\": \"角色id\", \"to\": \"right\", \"duration\": 1.5 }\n  ]\n}\n\n規則：scene 只能用 traditional、moonlight、storybook。action 只能用 jump 或 wiggle。enter 的 from 與 exit 的 to 用 left 或 right。x 介於 170 到 1030，y 介於 130 到 625。台詞最多 180 字，旁白最多 220 字。單句 duration：台詞與旁白 2.5 到 16 秒，進場 0.6 到 4 秒，移動 0.6 到 5 秒，退場 0.5 到 3 秒，換景 1 到 6 秒。每句只做一件事，3 到 60 段，總長不超過 180 秒。至少包含開場、問題、合作與快樂結尾。",
+    "errors": []
+  },
+  "castLimit": {},
+  "responsive": [],
+  "externalRequests": [],
+  "error": "locator.innerText: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.magic-setup .section-heading > span')\u001b[22m\n\n    at /Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/phase-3-independent-audit-2026-11-27/browser-edge-probes.mjs:258:73",
+  "finishedAt": "2026-11-27T13:37:51.800Z"
+}

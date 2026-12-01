@@ -1,0 +1,18 @@
+
+> shadowplay@0.2.0 test:e2e
+> playwright test --output=/Users/thomaswu/Workspace/shadowplay/docs/audits/evidence/phase-3-independent-audit-2026-11-27/phase2-rollback-playwright-results
+
+
+Running 9 tests using 1 worker
+
+  ✓  1 tests/theatre.spec.ts:165:1 › desktop performance controls, independent dragging, undo, and recovery (1.4s)
+  ✓  2 tests/theatre.spec.ts:241:1 › photo import, imperfect cleanup, brush repair, original preservation, and reload (2.1s)
+  ✓  3 tests/theatre.spec.ts:335:1 › import crop, broad mask, sampled background, and projection preview are reversible (965ms)
+  ✓  4 tests/theatre.spec.ts:375:1 › presentation keeps performance controls and exits cleanly (1.8s)
+  ✓  5 tests/theatre.spec.ts:413:3 › mobile › reflows without overflow and keeps touch targets usable (498ms)
+  ✓  6 tests/theatre.spec.ts:441:1 › one unreadable puppet does not block the remaining cast (394ms)
+  ✓  7 tests/theatre.spec.ts:470:1 › portable project backup restores artwork and stage settings (371ms)
+  ✓  8 tests/theatre.spec.ts:491:1 › production app performs with external internet blocked and local server available (362ms)
+  ✓  9 tests/theatre.spec.ts:514:1 › production startup removes only legacy ShadowPlay workers and caches (203ms)
+
+  9 passed (9.6s)

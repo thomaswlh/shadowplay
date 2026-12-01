@@ -1,0 +1,336 @@
+uid=4_1 RootWebArea "ShadowPlay 皮影小戲台" focusable focused url="http://127.0.0.1:4173/"
+  uid=4_2 none
+    uid=4_3 none
+      uid=4_4 generic
+        uid=4_5 main
+          uid=4_6 sectionheader
+            uid=4_7 generic "ShadowPlay AI 魔法劇場"
+              uid=4_8 none
+                uid=4_9 strong
+                  uid=4_10 StaticText "ShadowPlay"
+                    InlineTextBox "ShadowPlay"
+                uid=4_11 none
+                  uid=4_12 StaticText "AI 魔法劇場"
+                    InlineTextBox "AI 魔法劇場"
+            uid=4_13 none
+              uid=4_14 strong
+                uid=4_15 StaticText "讓孩子的作品，演自己的故事"
+                  InlineTextBox "讓孩子的作品，演自己的故事"
+              uid=4_16 none
+                uid=4_17 StaticText "先選角色與點子，再看故事、改台詞、開演。"
+                  InlineTextBox "先選角色與點子，再看故事、改台詞、開演。"
+            uid=4_18 button "回到皮影戲" focusable invalid="false"
+              uid=4_19 StaticText "回到皮影戲"
+                InlineTextBox "回到皮影戲"
+          uid=4_20 status atomic live="polite" relevant="additions text"
+            uid=4_21 StaticText "已編好本機故事草稿，你可以直接修改台詞。"
+              InlineTextBox "已編好本機故事草稿，你可以直接修改台詞。"
+          uid=4_22 none
+            uid=4_23 complementary "故事準備"
+              uid=4_24 generic
+                uid=4_25 none
+                  uid=4_26 heading "誰來演故事？" level="1"
+                    uid=4_27 StaticText "誰來演故事？"
+                      InlineTextBox "誰來演故事？"
+                  uid=4_28 none
+                    uid=4_29 StaticText "最多 6 個"
+                      InlineTextBox "最多 6 個"
+                uid=4_30 group "選擇故事角色"
+                  uid=4_31 LabelText
+                    uid=4_32 checkbox "小赤龍（示範）" checked="true" focusable invalid="false"
+                    uid=4_33 none
+                    uid=4_34 none
+                      uid=4_35 StaticText "小赤龍（示範）"
+                        InlineTextBox "小赤龍（示範）"
+                  uid=4_36 LabelText
+                    uid=4_37 checkbox "月兔（示範）" checked="false" focusable invalid="false"
+                    uid=4_38 none
+                    uid=4_39 none
+                      uid=4_40 StaticText "月兔（示範）"
+                        InlineTextBox "月兔（示範）"
+                  uid=4_41 LabelText
+                    uid=4_42 checkbox "會跳舞的花（示範）" checked="false" focusable invalid="false"
+                    uid=4_43 none
+                    uid=4_44 none
+                      uid=4_45 StaticText "會跳舞的花（示範）"
+                        InlineTextBox "會跳舞的花（示範）"
+              uid=4_46 generic
+                uid=4_47 LabelText
+                  uid=4_48 heading "今天想去哪裡？" level="2"
+                    uid=4_49 StaticText "今天想去哪裡？"
+                      InlineTextBox "今天想去哪裡？"
+                  uid=4_50 none
+                    uid=4_51 StaticText "一句話就可以，也可以不說。"
+                      InlineTextBox "一句話就可以，也可以不說。"
+                uid=4_52 textbox "今天想去哪裡？ 一句話就可以，也可以不說。" editable="plaintext" focusable invalid="false" multiline settable value="我想我的小赤龍帶著一朵會唱歌的雲，去海底幫月亮找襪子"
+                  uid=4_53 none
+                  uid=4_54 generic editable="plaintext"
+                    uid=4_55 StaticText "我想我的小赤龍帶著一朵會唱歌的雲，去海底幫月亮找襪子" editable="plaintext"
+                      InlineTextBox "我想我的小赤龍帶著一朵會唱歌的雲，去海底幫月亮" editable="plaintext"
+                      InlineTextBox "找襪子" editable="plaintext"
+                uid=4_56 generic "故事點子建議"
+                  uid=4_57 button "去月亮找巨大的冰淇淋" focusable invalid="false"
+                    uid=4_58 StaticText "去月亮找巨大的冰淇淋"
+                      InlineTextBox "去月亮找巨大的冰淇淋"
+                  uid=4_59 button "和森林朋友一起尋找寶藏" focusable invalid="false"
+                    uid=4_60 StaticText "和森林朋友一起尋找寶藏"
+                      InlineTextBox "和森林朋友一起尋找寶藏"
+                  uid=4_61 button "幫一條小魚找回珍珠" focusable invalid="false"
+                    uid=4_62 StaticText "幫一條小魚找回珍珠"
+                      InlineTextBox "幫一條小魚找回珍珠"
+                  uid=4_63 button "給我一個溫柔的驚喜" focusable invalid="false"
+                    uid=4_64 StaticText "給我一個溫柔的驚喜"
+                      InlineTextBox "給我一個溫柔的驚喜"
+                uid=4_65 button "編一個故事草稿" focusable focused invalid="false"
+                  uid=4_66 StaticText "編一個故事草稿"
+                    InlineTextBox "編一個故事草稿"
+                uid=4_67 paragraph
+                  uid=4_68 StaticText "這是離線的本機故事草稿，不是即時 AI 生成。需要 AI 協助時，可用外部 AI 產生後匯入。"
+                    InlineTextBox "這是離線的本機故事草稿，不是即時 AI 生成。需要 AI 協助時，"
+                    InlineTextBox "可用外部 AI 產生後匯入。"
+                uid=4_69 button "換一個故事走向" focusable invalid="false"
+                  uid=4_70 StaticText "換一個故事走向"
+                    InlineTextBox "換一個故事走向"
+                uid=4_71 button "用外部 AI 幫我編" focusable invalid="false"
+                  uid=4_72 StaticText "用外部 AI 幫我編"
+                    InlineTextBox "用外部 AI 幫我編"
+            uid=4_73 none
+              uid=4_74 region "AI 魔法劇場"
+                uid=4_75 none
+                  uid=4_76 none
+                    uid=4_77 heading "AI 魔法劇場" level="1"
+                      uid=4_78 StaticText "AI 魔法劇場"
+                        InlineTextBox "AI 魔法劇場"
+                    uid=4_79 paragraph
+                      uid=4_80 StaticText "孩子的原創角色擔任主角，舞台動作由故事指令安排。"
+                        InlineTextBox "孩子的原創角色擔任主角，舞台動作由故事指令安排。"
+                  uid=4_81 none
+                    uid=4_82 StaticText "演出不會改動已保存舞台"
+                      InlineTextBox "演出不會改動已保存舞台"
+                uid=4_83 generic
+                  uid=4_84 image "皮影戲舞台，正在呈現故事中的角色與場景。" focusable
+              uid=4_85 region "先讀一遍，再讓故事開演"
+                uid=4_86 none
+                  uid=4_87 none
+                    uid=4_88 none
+                      uid=4_89 StaticText "準備好了嗎？"
+                        InlineTextBox "準備好了嗎？"
+                    uid=4_90 heading "先讀一遍，再讓故事開演" level="2"
+                      uid=4_91 StaticText "先讀一遍，再讓故事開演"
+                        InlineTextBox "先讀一遍，再讓故事開演"
+                  uid=4_92 none
+                    uid=4_93 StaticText "約"
+                      InlineTextBox "約"
+                    uid=4_94 StaticText "1:16"
+                      InlineTextBox "1:16"
+                uid=4_95 LabelText
+                  uid=4_96 none
+                    uid=4_97 StaticText "故事名稱"
+                      InlineTextBox "故事名稱"
+                  uid=4_98 textbox "故事名稱" editable="plaintext" focusable invalid="false" settable value="小赤龍（示範）的月光大冒險"
+                    uid=4_99 generic editable="plaintext"
+                      uid=4_100 StaticText "小赤龍（示範）的月光大冒險" editable="plaintext"
+                        InlineTextBox "小赤龍（示範）的月光大冒險" editable="plaintext"
+                uid=4_101 list
+                  uid=4_102 listitem level="1"
+                    uid=4_103 none
+                      uid=4_104 StaticText "1"
+                        InlineTextBox "1"
+                    uid=4_105 paragraph
+                      uid=4_106 StaticText "換成月夜山林"
+                        InlineTextBox "換成月夜山林"
+                    uid=4_107 generic
+                      uid=4_108 StaticText "2"
+                        InlineTextBox "2"
+                      uid=4_109 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_110 listitem level="1"
+                    uid=4_111 none
+                      uid=4_112 StaticText "2"
+                        InlineTextBox "2"
+                    uid=4_113 LabelText
+                      uid=4_114 strong
+                        uid=4_115 StaticText "旁白"
+                          InlineTextBox "旁白"
+                      uid=4_116 textbox "旁白" editable="plaintext" focusable invalid="false" multiline settable value="今天，小赤龍（示範）有一個想法：「我想我的小赤龍帶著一朵會唱歌的雲，去海底幫月亮找襪子」。"
+                        uid=4_117 generic editable="plaintext"
+                          uid=4_118 StaticText "今天，小赤龍（示範）有一個想法：「我想我的小赤龍帶著一朵會唱歌的雲，去海底幫月亮找襪子」。" editable="plaintext"
+                            InlineTextBox "今天，小赤龍（示範）有一個想法：「我想我的小赤龍帶著一朵會唱歌的雲，去海底" editable="plaintext"
+                            InlineTextBox "幫月亮找襪子」。" editable="plaintext"
+                    uid=4_119 generic
+                      uid=4_120 StaticText "14"
+                        InlineTextBox "14"
+                      uid=4_121 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_122 listitem level="1"
+                    uid=4_123 none
+                      uid=4_124 StaticText "3"
+                        InlineTextBox "3"
+                    uid=4_125 LabelText
+                      uid=4_126 strong
+                        uid=4_127 StaticText "旁白"
+                          InlineTextBox "旁白"
+                      uid=4_128 textbox "旁白" editable="plaintext" focusable invalid="false" multiline settable value="小赤龍（示範）輕輕推開一扇會發光的門，決定找到月亮上的巨大冰淇淋。"
+                        uid=4_129 generic editable="plaintext"
+                          uid=4_130 StaticText "小赤龍（示範）輕輕推開一扇會發光的門，決定找到月亮上的巨大冰淇淋。" editable="plaintext"
+                            InlineTextBox "小赤龍（示範）輕輕推開一扇會發光的門，決定找到月亮上的巨大冰淇淋。" editable="plaintext"
+                    uid=4_131 generic
+                      uid=4_132 StaticText "10.6"
+                        InlineTextBox "10.6"
+                      uid=4_133 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_134 listitem level="1"
+                    uid=4_135 none
+                      uid=4_136 StaticText "4"
+                        InlineTextBox "4"
+                    uid=4_137 paragraph
+                      uid=4_138 StaticText "小赤龍（示範）進場"
+                        InlineTextBox "小赤龍（示範）進場"
+                    uid=4_139 generic
+                      uid=4_140 StaticText "1.2"
+                        InlineTextBox "1.2"
+                      uid=4_141 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_142 listitem level="1"
+                    uid=4_143 none
+                      uid=4_144 StaticText "5"
+                        InlineTextBox "5"
+                    uid=4_145 LabelText
+                      uid=4_146 strong
+                        uid=4_147 StaticText "小赤龍（示範）"
+                          InlineTextBox "小赤龍（示範）"
+                      uid=4_148 textbox "小赤龍（示範）" editable="plaintext" focusable invalid="false" multiline settable value="我準備好了！我要找到月亮上的巨大冰淇淋！"
+                        uid=4_149 generic editable="plaintext"
+                          uid=4_150 StaticText "我準備好了！我要找到月亮上的巨大冰淇淋！" editable="plaintext"
+                            InlineTextBox "我準備好了！我要找到月亮上的巨大冰淇淋！" editable="plaintext"
+                    uid=4_151 generic
+                      uid=4_152 StaticText "6.4"
+                        InlineTextBox "6.4"
+                      uid=4_153 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_154 listitem level="1"
+                    uid=4_155 none
+                      uid=4_156 StaticText "6"
+                        InlineTextBox "6"
+                    uid=4_157 LabelText
+                      uid=4_158 strong
+                        uid=4_159 StaticText "旁白"
+                          InlineTextBox "旁白"
+                      uid=4_160 textbox "旁白" editable="plaintext" focusable invalid="false" multiline settable value="前面出現一座搖搖晃晃的小橋。小赤龍（示範）說：「我可以再試一次！」"
+                        uid=4_161 generic editable="plaintext"
+                          uid=4_162 StaticText "前面出現一座搖搖晃晃的小橋。小赤龍（示範）說：「我可以再試一次！」" editable="plaintext"
+                            InlineTextBox "前面出現一座搖搖晃晃的小橋。小赤龍（示範）說：「我可以再試一次！」" editable="plaintext"
+                    uid=4_163 generic
+                      uid=4_164 StaticText "10.6"
+                        InlineTextBox "10.6"
+                      uid=4_165 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_166 listitem level="1"
+                    uid=4_167 none
+                      uid=4_168 StaticText "7"
+                        InlineTextBox "7"
+                    uid=4_169 paragraph
+                      uid=4_170 StaticText "小赤龍（示範）走到舞台新位置"
+                        InlineTextBox "小赤龍（示範）走到舞台新位置"
+                    uid=4_171 generic
+                      uid=4_172 StaticText "2.2"
+                        InlineTextBox "2.2"
+                      uid=4_173 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_174 listitem level="1"
+                    uid=4_175 none
+                      uid=4_176 StaticText "8"
+                        InlineTextBox "8"
+                    uid=4_177 paragraph
+                      uid=4_178 StaticText "小赤龍（示範）跳一下"
+                        InlineTextBox "小赤龍（示範）跳一下"
+                    uid=4_179 generic
+                      uid=4_180 StaticText "0.8"
+                        InlineTextBox "0.8"
+                      uid=4_181 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_182 listitem level="1"
+                    uid=4_183 none
+                      uid=4_184 StaticText "9"
+                        InlineTextBox "9"
+                    uid=4_185 LabelText
+                      uid=4_186 strong
+                        uid=4_187 StaticText "旁白"
+                          InlineTextBox "旁白"
+                      uid=4_188 textbox "旁白" editable="plaintext" focusable invalid="false" multiline settable value="鼓起勇氣，一步一步慢慢過橋。忽然，冰淇淋像一座閃閃發亮的小山！"
+                        uid=4_189 generic editable="plaintext"
+                          uid=4_190 StaticText "鼓起勇氣，一步一步慢慢過橋。忽然，冰淇淋像一座閃閃發亮的小山！" editable="plaintext"
+                            InlineTextBox "鼓起勇氣，一步一步慢慢過橋。忽然，冰淇淋像一座閃閃發亮的小山！" editable="plaintext"
+                    uid=4_191 generic
+                      uid=4_192 StaticText "9.9"
+                        InlineTextBox "9.9"
+                      uid=4_193 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_194 listitem level="1"
+                    uid=4_195 none
+                      uid=4_196 StaticText "10"
+                        InlineTextBox "10"
+                    uid=4_197 LabelText
+                      uid=4_198 strong
+                        uid=4_199 StaticText "小赤龍（示範）"
+                          InlineTextBox "小赤龍（示範）"
+                      uid=4_200 textbox "小赤龍（示範）" editable="plaintext" focusable invalid="false" multiline settable value="原來真正的寶物，是勇敢嘗試新事情！"
+                        uid=4_201 generic editable="plaintext"
+                          uid=4_202 StaticText "原來真正的寶物，是勇敢嘗試新事情！" editable="plaintext"
+                            InlineTextBox "原來真正的寶物，是勇敢嘗試新事情！" editable="plaintext"
+                    uid=4_203 generic
+                      uid=4_204 StaticText "5.4"
+                        InlineTextBox "5.4"
+                      uid=4_205 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_206 listitem level="1"
+                    uid=4_207 none
+                      uid=4_208 StaticText "11"
+                        InlineTextBox "11"
+                    uid=4_209 paragraph
+                      uid=4_210 StaticText "小赤龍（示範）搖一搖"
+                        InlineTextBox "小赤龍（示範）搖一搖"
+                    uid=4_211 generic
+                      uid=4_212 StaticText "0.7"
+                        InlineTextBox "0.7"
+                      uid=4_213 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_214 listitem level="1"
+                    uid=4_215 none
+                      uid=4_216 StaticText "12"
+                        InlineTextBox "12"
+                    uid=4_217 LabelText
+                      uid=4_218 strong
+                        uid=4_219 StaticText "旁白"
+                          InlineTextBox "旁白"
+                      uid=4_220 textbox "旁白" editable="plaintext" focusable invalid="false" multiline settable value="小赤龍（示範）完成了今天的冒險，心裡甜甜的。今天的故事，在掌聲中結束。"
+                        uid=4_221 generic editable="plaintext"
+                          uid=4_222 StaticText "小赤龍（示範）完成了今天的冒險，心裡甜甜的。今天的故事，在掌聲中結束。" editable="plaintext"
+                            InlineTextBox "小赤龍（示範）完成了今天的冒險，心裡甜甜的。今天的故事，在掌聲中結束。" editable="plaintext"
+                    uid=4_223 generic
+                      uid=4_224 StaticText "11.2"
+                        InlineTextBox "11.2"
+                      uid=4_225 StaticText "秒"
+                        InlineTextBox "秒"
+                  uid=4_226 listitem level="1"
+                    uid=4_227 none
+                      uid=4_228 StaticText "13"
+                        InlineTextBox "13"
+                    uid=4_229 paragraph
+                      uid=4_230 StaticText "調整舞台燈光"
+                        InlineTextBox "調整舞台燈光"
+                    uid=4_231 generic
+                      uid=4_232 StaticText "1"
+                        InlineTextBox "1"
+                      uid=4_233 StaticText "秒"
+                        InlineTextBox "秒"
+                uid=4_234 none
+                  uid=4_235 button "下載故事 JSON" focusable invalid="false"
+                    uid=4_236 StaticText "下載故事 JSON"
+                      InlineTextBox "下載故事 JSON"
+                  uid=4_237 button "匯入故事 JSON" focusable invalid="false"
+                    uid=4_238 StaticText "匯入故事 JSON"
+                      InlineTextBox "匯入故事 JSON"
+                  uid=4_239 button "檢查故事並開始演出" focusable invalid="false"
+                    uid=4_240 StaticText "檢查故事並開始演出"
+                      InlineTextBox "檢查故事並開始演出"

@@ -1,0 +1,338 @@
+[
+  {
+    "visibility": "visible",
+    "progress": 0.3665999999999999,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "戲台正在演出…",
+    "speech": []
+  },
+  {
+    "visibility": "visible",
+    "progress": 0.8666000000000003,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "戲台正在演出…",
+    "speech": []
+  },
+  {
+    "visibility": "visible",
+    "progress": 1.3666,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "戲台正在演出…",
+    "speech": []
+  },
+  {
+    "visibility": "visible",
+    "progress": 1.8664999999999998,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "戲台正在演出…",
+    "speech": []
+  },
+  {
+    "visibility": "visible",
+    "progress": 2.3001000000000005,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 2.8,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 3.3,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 3.833399999999999,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 4.333299999999999,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 4.833299999999998,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 5.333299999999998,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 5.833199999999997,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 6.333199999999998,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 6.8332,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 7.333200000000002,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  },
+  {
+    "visibility": "visible",
+    "progress": 7.833100000000004,
+    "buttons": [
+      "暫停"
+    ],
+    "subtitle": "旁白夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+    "speech": [
+      {
+        "event": "cancel",
+        "text": "",
+        "at": 4552
+      },
+      {
+        "event": "resume",
+        "text": "",
+        "at": 4553
+      },
+      {
+        "event": "speak",
+        "text": "夜深了，小赤龍（示範）抬起頭，看見月亮像一支巨大的冰淇淋。",
+        "at": 4553
+      }
+    ]
+  }
+]

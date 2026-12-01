@@ -1,38 +1,45 @@
 # ShadowPlay 皮影小戲台
 
-ShadowPlay 是供一位 6–12 歲兒童與大學生志工共同操作的本機數位皮影舞台。它保留孩子親手製作的素材，提供圖片去背、手動修補、多角色表演、燈光與剪影控制，以及可攜帶的整份作品備份。
+供 6–12 歲兒童與大學生志工共同操作的本機數位皮影舞台。ShadowPlay 保留孩子親手製作的實體作品，透過本機去背、手動修補、多角色即時演出、燈光剪影模擬與可攜式備份，將紙卡或透明塑膠作品帶上數位戲台，並內建可離線重播的「AI 魔法劇場」與可選的 DeepSeek AI 導演工作台。
 
-目前狀態為 **Phase 3.3 AI 導演候選版本**，保留 Phase 2、Phase 3、Phase 3.1 與 Phase 3.2 的可回復 release checkpoint。130 項單元測試、29 項伺服器測試、28 項 Chromium 瀏覽器測試與 production build 已通過；DeepSeek 端到端流程使用 mock 驗證，尚未以授權金鑰完成真實 provider、成本、延時與故事品質評估。正式工作坊仍需以真實透明塑膠作品、實際 MacBook、投影機、系統中文聲音與場地燈光完成演練。
+## 核心功能
 
-## 主要功能
+### 素材匯入與修補
+- **本機匯入與原圖保留**：支援 JPG、PNG、WebP，全程於瀏覽器本機處理並保留完整原圖。
+- **彈性去背與手動精修**：提供連通邊界去背、淺色／深色底切換、點背景取色，以及可復原的裁切、框選移除、擦除與補回畫筆。
+- **自訂背景管理**：內建傳統皮影戲、月夜山林、紙上奇遇三種場景，並支援匯入、命名、預覽與管理自訂背景。
 
-- 本機匯入 JPG、PNG、WebP；保留完整原圖。
-- 連通邊界去背、淺色／深色底、點背景取色。
-- 可復原的裁切、框選移除、擦除與補回畫筆。
-- 傳統皮影戲、月夜山林、紙上奇遇，以及本機匯入、命名、預覽與管理的自訂背景。
-- 獨立拖曳、縮放、旋轉、翻面、圖層、跳躍與搖晃。
-- 燈光亮度、影子柔和度、彩色／黑色剪影。
-- 全螢幕演出模式與鍵盤操作。
-- IndexedDB 本機保存、輕量舞台狀態立即復原、含自訂背景的整份 JSON 備份與還原。
-- 單一角色或背景圖片損壞時，其他素材仍可載入與演出。
-- 第三種「AI 魔法劇場」：保留本機草稿、外部 AI JSON 匯入與完整時間軸預覽；另設可選的 DeepSeek AI 導演工作台。
-- AI 導演可檢查經授權的去背素材、以安全工具撰寫與修改演出、用真實舞台引擎渲染關鍵格，再把像素與空間診斷送回模型檢視；完成後仍須志工明確套用。
-- 支援新故事與「修改或延續目前故事」，後者會攜帶完整既有演出與修改要求；提供實際進度、取消、重試、用量、預算與舊圖片省略提示。
-- 進場、移動、跳躍、搖晃、對話、旁白、換景與燈光演出；故事 JSON、角色數、指令數、台詞字數、總時長與單段時長不設固定創意上限，保留有限時間與瀏覽器資源防護。
-- 可為作品標記角色、道具或布景用途；魔法演出可調整座標、大小與圖層，並以實際圖片尺寸協助安排初始位置。
-- 會避開說話者與附近素材的台詞框、四行摘要與完整底部字幕，以及可單獨開關的台詞框。
-- 演出使用暫時舞台狀態，不改動已保存作品；準備好的故事 JSON 可離線重播。
+### 即時數位皮影舞台
+- **多角色操作**：獨立拖曳、縮放、旋轉、翻面、圖層前後調整、跳躍與搖晃，並支援角色／道具／布景用途標記。
+- **光影與剪影模擬**：即時調整燈光亮度、影子柔和度與彩色／黑色剪影模式。
+- **專注演出模式**：提供全螢幕演出模式與完整鍵盤快捷操作（方向鍵移動、縮放、旋轉、翻面、跳躍、搖晃與復原）。
 
-## 執行環境
+### AI 魔法劇場與可選 AI 導演
+- **離線故事與時間軸預覽**：保留本機規則式故事草稿、外部 AI 產生的 `shadowplay-performance` JSON 匯入、完整時間軸拖曳預覽，以及含避讓台詞框與底部字幕的自動演出。
+- **可選 DeepSeek AI 導演**：透過同源 Vite server middleware 連接 DeepSeek，支援「新故事」與「修改或延續目前故事」兩種模式；模型可檢視經授權的去背素材，以安全工具撰寫與調整演出，並由真實舞台引擎渲染關鍵格回傳檢查。
+- **明確授權與非破壞式套用**：須經明確授權才傳送選取素材；候選結果須由操作者檢視後手動按「套用導演結果」才進入編輯器，不會覆寫已保存的舞台狀態。
 
-- Node.js 22 或 24；本次 Phase 3 驗證使用 Node.js 24.18.0。
-- Chromium 瀏覽器；本次驗證使用 Google Chrome 157。
-- 手動劇場、本機草稿與既有故事播放不需要資料庫、API 金鑰或外部網路。
-- 可選 AI 導演使用同源 Vite middleware 連接 DeepSeek；需要 Node.js server、網路與此版本支援的 `deepseek-flash` 模型。
+### 本機儲存與可攜式備份
+- **雙層本機保存**：原圖與去背結果保存於瀏覽器 IndexedDB，舞台設定與近期變更同步寫入 localStorage 以降低重新整理時的遺失風險。
+- **單檔整份備份與容錯**：可匯出與還原含原圖、去背結果、自訂背景與舞台設定的 JSON 備份；單一角色或背景圖片損壞時，其餘素材仍可正常載入與演出。
 
-## 本機啟動
+## 執行環境與技術架構
 
-第一次準備時需要已安裝的依賴：
+- **前端**：React 19、TypeScript、Vite 8
+- **測試**：Vitest（單元測試）、Node Test Runner（伺服器測試）、Playwright（Chromium E2E 測試）
+- **需求環境**：Node.js 22 或 24（驗證版本為 Node.js 24.18.0）與 Chromium／Google Chrome 瀏覽器
+- **網路需求**：手動劇場、本機草稿與既有故事播放完全不需要資料庫、API 金鑰或外部網路；僅可選的 DeepSeek AI 導演需要網路與 server 端金鑰
+
+## 快速開始
+
+### 安裝與開發模式
+
+```bash
+npm ci
+npm run dev
+```
+
+### 正式環境建置與啟動（工作坊建議）
 
 ```bash
 npm ci
@@ -40,21 +47,15 @@ npm run build
 npm run preview
 ```
 
-然後在 Chrome 開啟：
+啟動後在 Chrome 開啟：
 
 ```text
 http://127.0.0.1:4173
 ```
 
-開發時可使用：
+## 可選：DeepSeek AI 導演設定
 
-```bash
-npm run dev
-```
-
-### 可選 DeepSeek AI 導演
-
-在金鑰所屬的終端機視窗設定環境變數，再啟動 server；不要使用 `VITE_` 前綴、寫入前端程式、localStorage、故事 JSON 或 Git：
+若需啟用 AI 導演工作台，請參考 [`.env.example`](.env.example)，於執行 server 的終端機視窗設定環境變數後再啟動：
 
 ```bash
 export DEEPSEEK_API_KEY='在此放入你的金鑰'
@@ -63,65 +64,55 @@ export DEEPSEEK_MAX_TURNS='12'
 npm run preview
 ```
 
-未設定金鑰時，AI 導演會顯示「尚未設定」，其他劇場功能照常運作。金鑰只留在 server 端，middleware 不會把金鑰或原始 provider 回應送給瀏覽器。預設模型為 `deepseek-flash`，使用 thinking mode、Chat Completions tool calls 與多輪圖片訊息；目前未實作 Responses API。
+- **金鑰隔離**：切勿使用 `VITE_` 前綴，也不要將金鑰寫入前端程式、localStorage、故事 JSON 或 Git。未設定金鑰時，AI 導演會顯示「尚未設定」，其餘劇場功能不受影響。
+- **模型與協定**：預設使用 `deepseek-flash`（Chat Completions tool calls、thinking mode 與多輪圖片訊息），金鑰與原始 provider 回應皆不會暴露給瀏覽器。
+- **圖片傳送範圍**：勾選授權後，僅傳送本次選取素材的去背圖片（縮放至最長邊 512 px 並重編為 WebP）與導演渲染的舞台關鍵格，不傳送原始照片。
 
-在「AI 魔法劇場」輸入點子、勾選素材，閱讀傳送說明並明確勾選授權後才能開始。系統只傳送本次選取素材的去背圖片與導演渲染的舞台關鍵格；素材檢查圖會縮至最長邊 512 px 並重新編碼為 WebP，不傳送原始照片。結果先顯示候選、實際關鍵格與導演總結，按「套用導演結果」才進入目前故事編輯器，且不會改動已保存舞台。完整操作與失敗復原見 [工作坊操作手冊](docs/workshop-operator-guide.md)。
+## 開發與驗證指令
 
-### 離線操作的正確邊界
+| 指令 | 說明 |
+| --- | --- |
+| `npm run dev` | 啟動本機開發伺服器（`127.0.0.1`） |
+| `npm run build` | 執行 TypeScript 型別檢查（`tsc --noEmit`）並建置正式版本 |
+| `npm run preview` | 啟動正式版本本機伺服器（`http://127.0.0.1:4173`） |
+| `npm test` | 執行 `src/` 單元測試（Vitest） |
+| `npm run test:server` | 執行 AI 導演伺服器 middleware 測試（`server/director.test.mjs`） |
+| `npm run test:e2e` | 執行 Playwright Chromium 端到端測試 |
+| `npm run rehearse` | 於 `preview` 運行時執行離線自動化演練，結果寫入 `docs/audits/evidence/phase-2-rehearsal-results.json` |
 
-- 可以在 **外部網際網路中斷** 時使用，只要本機正式環境伺服器持續運行。
-- 不支援停止 server 後重新整理或重新開啟頁面；Production 不再註冊新的 service worker。
-- 啟動時只會移除舊版 `/sw.js` 與 `shadowplay-` 快取，不會刪除 IndexedDB 或其他網站快取。
-- 請固定使用同一個 Chrome 個人資料、網址與 port；更換其中任一項可能看到不同的本機作品。
+> Playwright 在 macOS 上優先使用已安裝的 Google Chrome；其他平台需先安裝 Playwright Chromium。
 
-完整操作與緊急恢復流程請見 [工作坊操作手冊](docs/workshop-operator-guide.md)。Phase 3.2 的舞台構圖、播放限制移除、驗證範圍與未完成項目見 [舞台構圖精修報告](docs/audits/shadowplay-phase-3-2-stage-refinement.md)。Phase 3.1 的修正與 Phase 2 回退方式見 [精修報告](docs/audits/shadowplay-phase-3-1-refinement.md)，Phase 3 的原始需求、實作紀錄與獨立稽核見 [AI 魔法劇場報告](docs/audits/shadowplay-phase-3-ai-magic-theatre.md) 與 [Phase 3 獨立稽核報告](docs/audits/shadowplay-phase-3-independent-audit.md)。
+## 專案架構
 
-## 驗證
-
-```bash
-npm run build
-npm test
-npm run test:server
-npm run test:e2e
+```text
+shadowplay/
+├── src/
+│   ├── components/     # 舞台、控制面板、匯入／背景／說明視窗、AI 魔法劇場與導演面板
+│   ├── hooks/          # 戲偶素材、自訂背景與語音旁白狀態管理
+│   └── lib/            # 去背演算法、舞台數學與渲染、演出時間軸、導演工具、診斷與備份儲存
+├── server/             # Vite 同源 middleware（DeepSeek AI 導演代理、預算與回合防護）
+├── tests/              # Playwright E2E 測試（手動舞台、魔法劇場與 AI 導演流程）
+├── public/             # 示範戲偶 SVG（dragon、flower、rabbit）與 Web Manifest
+├── docs/               # 工作坊操作手冊與各階段稽核報告
+└── .env.example        # 可選 AI 導演伺服器環境變數範例
 ```
 
-Playwright 優先使用 Mac 上已安裝的 Google Chrome；其他平台需先準備可用的 Playwright Chromium。
+## 離線操作與作品備份
 
-Production server 運行時，可重跑完整演練：
+- **離線邊界**：只要本機 `npm run preview` 伺服器持續運行，外部網際網路中斷時仍可正常演出與播放既有故事。Production 不註冊新的 service worker，因此不支援關閉伺服器後重新整理頁面。
+- **固定執行環境**：請固定使用同一個 Chrome 個人資料、網址與 port（`http://127.0.0.1:4173`），避免因隔離儲存空間看不到既有作品。
+- **保存與備份提醒**：新加入的作品須等待「作品已存在這台電腦」提示出現才完成 IndexedDB 寫入；清除瀏覽器資料會移除本機作品，重要作品請透過「備份整份作品」另存 JSON（故事 JSON 需另行下載保存）。
 
-```bash
-npm run rehearse
-```
+## 已知限制與現場注意事項
 
-演練會阻斷所有外部請求，檢查匯入修正、備份還原、演出與立即重新整理，並將結果寫入 `docs/audits/evidence/phase-2-rehearsal-results.json`。演練中的耗時只代表自動化合成圖片流程，不能證明兒童與志工能在 1–2 分鐘內完成真實作品。
+- **去背與實體條件**：自動去背對透明塑膠、反光、陰影或複雜背景仍需手動修補；舞台預覽為近似模擬，正式活動前須以實體投影機與場地燈光演練。
+- **資源與檔案防護**：單張匯入上限為 25 MB、40 MP（處理圖最長邊 1600 px）；整份作品備份保留 150 MB 總量與單張 30 MB 防護。
+- **動作與語音限制**：跳躍與搖晃為整隻角色的剛體動作，不含關節骨架模擬；系統朗讀依賴作業系統已安裝的繁體中文聲音，無可用聲音時可改用字幕播放。
+- **AI 導演驗證狀態**：DeepSeek 端到端整合已透過 mock 測試驗證，尚未以正式授權金鑰完成真實 provider 連線、延時、成本與故事品質實測；實際使用前仍須確認 provider 資料條款與工作坊授權，並人工審閱生成內容是否適合兒童。
 
-## 作品與備份
+## 相關文件
 
-- 原圖與去背結果保存在瀏覽器 IndexedDB。
-- 舞台設定與最近變更會同步寫入 localStorage，降低立即重新整理時遺失編輯的風險。
-- 剛加入的作品必須等「作品已存在這台電腦」出現，才算完成 IndexedDB 保存。
-- 「備份整份作品」下載的 JSON 包含原圖、去背結果、自訂背景、角色變換與舞台設定。
-- 清除瀏覽器網站資料會刪除本機作品；重要作品應另存備份 JSON。
-
-## 已知限制
-
-- 自動去背無法可靠處理所有透明塑膠、反光、陰影、控制桿或複雜背景；手動修補與事前準備仍是必要能力。
-- 匯入上限為 25 MB、40 MP；處理圖最長邊為 1600 px。自訂背景不設固定張數，但整份作品備份保留 150 MB、單張備份圖片 30 MB 的技術防護；實際容量仍受裝置記憶體與儲存空間限制。
-- 舞台預覽只是近似模擬，不能取代實體投影機與燈光測試。
-- 沒有關節、肢體或控制桿模擬；跳躍與搖晃是整隻角色的剛體動作。
-- localStorage 無法在 IndexedDB 寫入完成前保存新加入作品的圖片內容。
-- 每次拖曳都會立即啟動 IndexedDB 寫入；目標 workshop 筆電的長時間效能仍待實測。
-- 目前沒有伺服器停止後的離線重新載入保證。
-- 「編一個故事草稿」仍是規則式本機草稿，不是 AI 生成證明。可選 DeepSeek 導演已接入 server middleware，但本次沒有授權金鑰，因此真實 API 連線、模型輸出品質、視覺反覆修正效果、費用與延時尚未驗證。
-- AI 導演在明確授權後才會把選取素材與舞台關鍵格傳給 DeepSeek；未授權、取消或失敗時不會傳送圖片。provider 的資料處理條款與工作坊授權仍須由擁有者確認。
-- AI 生成回合、輸出 token、上下文與圖片數量有實際資源上限；達到上限會明確拒絕或省略較舊圖片，不會靜態截斷故事或冒充看過被省略的畫面。這些限制不是手動播放故事的創意長度上限。
-- AI 匯入只接受 `shadowplay-performance` JSON，不設 512 KB 檔案、600 秒單段或固定總時長上限；仍會拒絕格式錯誤、不存在角色、無效場景／動作、非有限或負數時間，以及超過安全整數可精確表示的總時間。故事仍受瀏覽器記憶體與執行資源限制，不執行 HTML、JavaScript、URL、SSML 或任意表達式，程式碼樣式文字只作為 inert text 顯示。內容仍須人工閱讀是否適合兒童。
-- 系統朗讀取決於作業系統已安裝的繁體中文聲音；聲音清單可能延遲出現，部分聲音可能需要網路。
-- 故事 JSON 與整份作品備份是不同檔案；故事不會自動併入 Phase 2 作品備份。
-
-## 文件
-
-- [工作坊操作手冊](docs/workshop-operator-guide.md)
+- [工作坊操作手冊](docs/workshop-operator-guide.md)：活動前準備、操作流程、AI 導演步驟與突發狀況恢復
 - [Phase 3.2 舞台構圖精修報告](docs/audits/shadowplay-phase-3-2-stage-refinement.md)
 - [Phase 3.1 精修報告](docs/audits/shadowplay-phase-3-1-refinement.md)
 - [Phase 3 獨立稽核報告](docs/audits/shadowplay-phase-3-independent-audit.md)

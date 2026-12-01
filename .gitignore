@@ -1,11 +1,27 @@
+# Dependencies & build output
 node_modules/
 dist/
+.vite/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local tooling & OS metadata
 .superpowers/
 playwright-report/
 test-results/
 artifacts/
 .DS_Store
+**/.DS_Store
 
+# Audit evidence screenshots (keep curated baseline & regression fixtures)
 docs/audits/evidence/**/*.png
 !docs/audits/evidence/fixture-*.png
 !docs/audits/evidence/offline-ab-cold.png

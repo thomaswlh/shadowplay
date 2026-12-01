@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Puppet, PuppetAsset, TheatreProject } from '../types'
-import { buildStoryPrompt, continueStory, createExamplePerformance, createStoryDraft, describeCue, parsePerformance, performanceDuration, speechDuration, type Performance } from '../lib/performance'
-import { applyPerformanceCue, createPerformanceProject } from '../lib/performancePlayback'
+import { buildStoryPrompt, continueStory, createExamplePerformance, createStoryDraft, describeCue, parsePerformance, performanceDuration, performanceTimeline, speechDuration, type Performance } from '../lib/performance'
+import { samplePerformanceAt } from '../lib/performanceSampling'
 import { downloadBlob } from '../lib/imageProcessing'
+import { DirectorPanel } from './DirectorPanel'
 import { Modal } from './Modal'
 import { TheatreStage } from './TheatreStage'
 import { MagicPerformance } from './MagicPerformance'
@@ -36,7 +37,16 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState('')
   const [notice, setNotice] = useState('')
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [previewSelection, setPreviewSelection] = useState<{ performance: Performance; timeMs: number } | null>(null)
   const storyInput = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(query.matches)
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
   const closeAi = useCallback(() => setAiOpen(false), [])
   const selectedPuppets = useMemo(() => selectedIds.map((id) => project.puppets.find((puppet) => puppet.id === id)).filter((puppet): puppet is Puppet => Boolean(puppet)), [project.puppets, selectedIds])
   const promptBase = useMemo(() => {
@@ -53,15 +63,23 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
     const promptTitle = excludedNames.some((name) => title.includes(name)) ? promptBase.title : title
     return buildStoryPrompt({ ...promptBase, title: promptTitle }, idea, backgrounds, continuing, assets)
   }, [assets, backgrounds, continuing, idea, performance?.title, project.puppets, promptBase, selectedIds])
-  const previewProject = useMemo(() => {
-    if (!performance) return project
-    let next = createPerformanceProject(performance, project)
+  const timeline = useMemo(() => performance ? performanceTimeline(performance) : { offsets: [], durationMs: 0, duration: 0 }, [performance])
+  const defaultPreviewTime = useMemo(() => {
+    if (!performance) return 0
     const dialogueIndex = performance.cues.findIndex((cue) => cue.kind === 'say')
-    const exitIndex = performance.cues.findIndex((cue) => cue.kind === 'exit')
-    const end = dialogueIndex >= 0 ? dialogueIndex : exitIndex >= 0 ? exitIndex : performance.cues.length - 1
-    for (const cue of performance.cues.slice(0, end + 1)) next = applyPerformanceCue(next, cue, 1, assets, true)
-    return next
-  }, [assets, performance, project])
+    const index = dialogueIndex >= 0 ? dialogueIndex : 0
+    return Math.min(timeline.durationMs, (timeline.offsets[index] ?? 0) + Math.round(performance.cues[index].duration * 500))
+  }, [performance, timeline])
+  const previewTimeMs = previewSelection?.performance === performance ? previewSelection.timeMs : defaultPreviewTime
+  const previewSample = useMemo(() => {
+    if (!performance) return null
+    try {
+      return samplePerformanceAt(performance, project, assets, previewTimeMs, reducedMotion)
+    } catch {
+      return null
+    }
+  }, [assets, performance, previewTimeMs, project, reducedMotion])
+  const previewProject = previewSample?.project ?? project
 
   const togglePuppet = (id: string) => {
     setSelectedIds((current) => current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id])
@@ -260,6 +278,8 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
               lighting={previewProject.lighting}
               backgroundImages={backgroundImages}
               actionRequest={null}
+              actionFrame={previewSample?.action}
+              speechBubble={previewSample?.speechBubble}
               interactive={false}
               stagingAware
               onActionComplete={noop}
@@ -271,7 +291,39 @@ export function MagicTheatre({ project, assets, assetError, backgroundImages, on
               onAction={noop}
               onAdd={noop}
             />
+            {performance && (
+              <div className="story-timeline">
+                <label htmlFor="story-timeline">故事時間軸</label>
+                <input
+                  id="story-timeline"
+                  type="range"
+                  aria-label="故事時間軸"
+                  min={0}
+                  max={timeline.durationMs}
+                  step={100}
+                  value={previewTimeMs}
+                  onChange={(event) => setPreviewSelection({ performance, timeMs: event.target.valueAsNumber })}
+                />
+                <output htmlFor="story-timeline">{formatDuration(previewTimeMs / 1000)} / {formatDuration(timeline.duration)}</output>
+                <p>{previewSample ? `第 ${previewSample.cueIndex + 1} 段：${describeCue(previewSample.cue, performance.cast, backgrounds)}` : '故事時間軸暫時無法預覽。'}</p>
+              </div>
+            )}
           </section>
+
+          <DirectorPanel
+            project={project}
+            assets={assets}
+            backgroundImages={backgroundImages}
+            availablePuppets={selectedPuppets}
+            idea={idea}
+            performance={performance}
+            onApply={(directed) => {
+              setPerformance(directed)
+              setSelectedIds(directed.cast.map((entry) => entry.id))
+              setImportError('')
+              setNotice('導演結果已放入目前劇場，尚未改動已保存舞台。請先閱讀台詞，再開始演出。')
+            }}
+          />
 
           <section className="story-review" aria-labelledby="story-review-title">
             <div className="story-review-heading">

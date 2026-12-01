@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run src",
+    "test:server": "node --test server/director.test.mjs",
     "test:e2e": "playwright test",
     "rehearse": "node docs/audits/evidence/phase-2-rehearsal.mjs"
   },

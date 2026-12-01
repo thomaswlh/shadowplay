@@ -527,6 +527,38 @@ test('keeps preparation usable at tablet and small-laptop widths', async ({ page
   }
 })
 
+test('scrubs the complete story timeline with real sampled stage states', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('listitem')).toHaveCount(3)
+  const puppetId = await firstPuppetId(page)
+  await page.getByRole('button', { name: 'AI 魔法劇場', exact: true }).click()
+  await importStory(page, JSON.stringify({
+    format: 'shadowplay-performance',
+    version: 1,
+    title: '完整時間軸',
+    cast: [{ id: puppetId, name: '小赤龍' }],
+    cues: [
+      { kind: 'scene', scene: 'traditional', duration: 1 },
+      { kind: 'enter', puppetId, x: 350, y: 450, from: 'left', duration: 1 },
+      { kind: 'say', puppetId, text: '第一句台詞', duration: 4 },
+      { kind: 'move', puppetId, x: 700, y: 420, duration: 1 },
+      { kind: 'say', puppetId, text: '最後一句台詞', duration: 4 },
+    ],
+  }))
+
+  const timeline = page.getByRole('slider', { name: '故事時間軸' })
+  await expect(timeline).toHaveAttribute('max', '11000')
+  await expect(timeline).toHaveValue('4000')
+  const canvas = page.locator('canvas.theatre-canvas')
+  const dialogueFrame = await canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())
+  await timeline.focus()
+  await page.keyboard.press('End')
+  await expect(timeline).toHaveValue('11000')
+  await expect.poll(() => canvas.evaluate((node: HTMLCanvasElement) => node.toDataURL())).not.toBe(dialogueFrame)
+  await page.keyboard.press('Home')
+  await expect(timeline).toHaveValue('0')
+})
+
 test.describe('mobile magic theatre', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
